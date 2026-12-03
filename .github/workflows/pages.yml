@@ -1,4 +1,5 @@
 name: Deploy GitHub Pages
+# Source is set to GitHub Actions in repo settings, so this is the only deploy.
 
 on:
   push:
