@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hunter Engineering Leveling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: trainer requirements, shopping totals per skill band, then one recipe table grouped by band. */
+:root {
+  --bg: #f4f1ec;
+  --surface: #ffffff;
+  --ink: #23201e;
+  --muted: #6b645e;
+  --line: #ddd6cd;
+  --accent: #a3201b;
+  --band: #ece6dd;
+  --font-display: "Cinzel", Georgia, serif;
+  --font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17151a;
+    --surface: #211e25;
+    --ink: #ece7e1;
+    --muted: #a39b94;
+    --line: #38333c;
+    --accent: #e0554d;
+    --band: #2b2730;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17151a;
+  --surface: #211e25;
+  --ink: #ece7e1;
+  --muted: #a39b94;
+  --line: #38333c;
+  --accent: #e0554d;
+  --band: #2b2730;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+main { max-width: 1100px; margin: 0 auto; padding: 32px 16px 56px; }
+h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 4vw, 2.3rem);
+  margin: 0 0 8px;
+  text-wrap: balance;
+}
+h2 { font-family: var(--font-display); font-size: 1.25rem; margin: 32px 0 12px; }
+.intro { color: var(--muted); max-width: 65ch; margin: 0 0 20px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.card h3 { margin: 0 0 6px; font-size: 1rem; }
+.card h3 span { color: var(--muted); font-weight: 400; margin-left: 6px; font-variant-numeric: tabular-nums; }
+.card ul { margin: 0; padding-left: 18px; }
+.card li { font-variant-numeric: tabular-nums; }
+.wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; min-width: 900px; }
+th, td { text-align: left; padding: 10px 14px; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--surface); }
+tr:last-child td { border-bottom: 0; }
+tr.band td { background: var(--band); font-family: var(--font-display); font-weight: 700; padding: 8px 14px; }
+tr.band td span { color: var(--muted); font-family: var(--font-body); font-weight: 400; margin-left: 8px; }
+td.skill, td.crafts { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+td.recipe { font-weight: 600; }
+td.recipe small { display: block; font-weight: 400; color: var(--muted); }
+td ul { margin: 0; padding-left: 18px; }
+.small { color: var(--muted); font-size: 0.9rem; }
+.note { color: var(--muted); font-size: 0.9rem; margin-top: 16px; max-width: 75ch; }
+.note + .note { margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Hunter Engineering Leveling, 1 to 300</h1>
+  <p class="intro">The recipes to craft in order for WoW Forever, with the materials each one needs. The Per item column is the cost of one craft. The Total column is everything for that step. The steps follow Wowhead's route for Forever, with the hunter's ammo and one gun added. The Hunter column gives the character level you need to use each gun or bullet.</p>
+
+  <h2>Hunter ammo and gun</h2>
+  <div class="grid">
+    <div class="card"><h3>Ammo</h3>Craft each bullet as soon as its recipe opens, and keep crafting after it turns green, since hunters fire a lot of ammo. One craft makes 200 bullets. The table suggests 5 crafts (1,000 bullets) of each type. Change that to match how much you fire.</div>
+    <div class="card"><h3>One gun to make</h3>Mithril Heavy-bore Rifle, crafted once at Engineering skill 220. A hunter can equip it at character level 39. It uses 2 spare Mithril Tubes and 1 spare Unstable Trigger from the route.</div>
+    <div class="card"><h3>One scope to make</h3>Sniper Scope, crafted once at Engineering skill 240, which is after the rifle. It adds 7 damage and uses 1 more spare Mithril Tube. The route's Standard Scope step at 125-135 makes 10 scopes of +2 damage, and you can use one of those on an earlier gun.</div>
+  </div>
+
+  <h2>Trainer requirements</h2>
+  <div class="grid">
+    <div class="card"><h3>Journeyman</h3>Skill 50, character level 10.</div>
+    <div class="card"><h3>Expert</h3>Skill 125, character level 20.</div>
+    <div class="card"><h3>Artisan</h3>Skill 200, character level 35.</div>
+    <div class="card"><h3>Specialization</h3>Gnomish or Goblin, chosen at skill 200 and character level 30.</div>
+  </div>
+
+  <h2>Horde trainers</h2>
+  <div class="grid">
+    <div class="card"><h3>Apprentice</h3>Mukdrak (Durotar), Thund (Orgrimmar), Twizwick Sprocketgrind (Mulgore), Tinkerwiz (The Barrens), Graham Van Talen (Undercity)</div>
+    <div class="card"><h3>Journeyman</h3>Nogg (Orgrimmar), Franklin Lloyd (Undercity)</div>
+    <div class="card"><h3>Expert</h3>Roxxik (Orgrimmar)</div>
+    <div class="card"><h3>Artisan</h3>Buzzek Bracketswing (Tanaris)</div>
+    <div class="card"><h3>Goblin</h3>Nixx Sprocketspring (Tanaris), Melbin Powderfuse (Riverglades)</div>
+    <div class="card"><h3>Gnomish</h3>Sources disagree: Tinkmaster Overspark (Ironforge) or Oglethorpe Obnoticus (Stranglethorn Vale).</div>
+  </div>
+
+  <h2>Shopping list by skill band</h2>
+  <div class="grid">
+    <div class="card"><h3>1-75<span>Apprentice</span></h3>
+      <ul><li>65 Rough Stone</li><li>70 Copper Bar</li><li>29 Linen Cloth</li></ul></div>
+    <div class="card"><h3>75-125<span>Journeyman</span></h3>
+      <ul><li>50 Coarse Stone</li><li>5 Copper Bar</li><li>15 Linen Cloth</li><li>5 Silver Bar</li><li>50 Bronze Bar</li><li>25 Weak Flux</li></ul></div>
+    <div class="card"><h3>125-200<span>Expert</span></h3>
+      <ul><li>10 Moss Agate</li><li>35 Heavy Stone</li><li>81 Bronze Bar</li><li>68 Wool Cloth</li><li>15 Medium Leather</li><li>4 Steel Bar</li><li>102 Solid Stone</li><li>15 Mithril Bar</li></ul></div>
+    <div class="card"><h3>200-300<span>Artisan</span></h3>
+      <ul><li>138 Mithril Bar</li><li>18 Mageweave Cloth</li><li>30 Solid Stone (extra, for ammo)</li><li>54 Dense Stone</li><li>175 Thorium Bar</li><li>25 Runecloth</li><li>2 Citrine</li><li>1 Heavy Stock</li><li>1 Star Ruby</li><li>2 Truesilver Bar</li></ul></div>
+  </div>
+
+  <h2>Recipes</h2>
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr><th>Skill</th><th>Recipe</th><th>Crafts</th><th>Per item</th><th>Total materials</th><th>Hunter use</th><th>Learned from</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <p class="note">Crafts is how many to make, including the ones that feed later steps. Where Wowhead's skill-up count is lower than what a later recipe needs, I list the larger number: Rough Blasting Powder (60), Handful of Copper Bolts (30), Coarse Blasting Powder (45) and Bronze Framework (15).</p>
+  <p class="note">Per item and Total follow the guide's step totals and the standard recipes. Counts and skill ranges differ a little between guides, so check each recipe in game before buying in bulk. The Heavy Blasting Powder row comes from Method's route. Wowhead's route buys it for the Explosive Sheep step.</p>
+  <p class="note">Hunter use: the level is the character level needed to equip the gun or use the bullet, and DPS is the bullet's added damage per second or the gun's damage per second. Gun levels and DPS come from Timesaver's WoW Forever page. Bullet levels and DPS come from the Warcraft Wiki, which is the only source I found for them. The Sniper Scope's level and bonus also come from the wiki, and no source gives a crit or hit bonus for any scope. The wiki's gun levels disagree with Timesaver's for several guns, so I used Timesaver for guns. Check the item tooltip before relying on any level.</p>
+  <p class="note">The ammo recipes' skill thresholds come from the Forever Guide's Engineering page. Its pages disagree on whether Hi-Impact Mithril Slugs and Mithril Gyro-Shot start at 210 and 245 or later, so a trainer may show them a little later than listed.</p>
+  <p class="note">Sources: Wowhead's Forever Engineering guide (updated November 3, 2026), Method's WoW Forever Engineering guide for the trainer details, the Forever Guide's Engineering page for gun and ammo recipes, Timesaver's crafted gear page for gun levels, and the Warcraft Wiki for bullet levels.</p>
+</main>
+
+<script>
+// [skill, recipe, crafts, per item (list), total (list), hunter use (optional), learned from]
+var BANDS = [
+  ["1-75", "Apprentice", [
+    ["1-30", "Rough Blasting Powder", "60", ["1 Rough Stone"], ["60 Rough Stone"], "Known"],
+    ["30-50", "Handful of Copper Bolts", "30", ["1 Copper Bar"], ["30 Copper Bar"], "", "Trainer"],
+    ["30+", "Crafted Light Shot<small>Hunter ammo</small>", "5 (1,000 bullets)", ["1 Rough Blasting Powder", "1 Copper Bar"], ["5 Rough Blasting Powder", "5 Copper Bar"], "Level 5, +2 DPS", "Known. Skill-ups until about 45."],
+    ["50-51", "Arclight Spanner", "1", ["6 Copper Bar"], ["6 Copper Bar"], "Trainer. Keep it: later recipes need it as a tool."],
+    ["51-75", "Rough Copper Bomb", "29", ["1 Copper Bar", "1 Handful of Copper Bolts", "2 Rough Blasting Powder", "1 Linen Cloth"], ["29 Copper Bar", "29 Handful of Copper Bolts", "58 Rough Blasting Powder", "29 Linen Cloth"], "Trainer"]
+  ]],
+  ["75-125", "Journeyman", [
+    ["75-90", "Coarse Blasting Powder", "50", ["1 Coarse Stone"], ["50 Coarse Stone"], "", "Trainer. 45 go into Coarse Dynamite and 5 into Heavy Shot."],
+    ["85+", "Crafted Heavy Shot<small>Hunter ammo</small>", "5 (1,000 bullets)", ["1 Coarse Blasting Powder", "1 Copper Bar"], ["5 Coarse Blasting Powder", "5 Copper Bar"], "Level 15, +4.5 DPS", "No recipe item. Skill-ups until about 90."],
+    ["90-100", "Coarse Dynamite", "15", ["3 Coarse Blasting Powder", "1 Linen Cloth"], ["45 Coarse Blasting Powder", "15 Linen Cloth"], "Trainer"],
+    ["100-105", "Silver Contact", "5", ["1 Silver Bar"], ["5 Silver Bar"], "Trainer"],
+    ["105-125", "Bronze Tube", "25", ["2 Bronze Bar", "1 Weak Flux"], ["50 Bronze Bar", "25 Weak Flux"], "Trainer"]
+  ]],
+  ["125-200", "Expert", [
+    ["125-135", "Standard Scope", "10", ["1 Bronze Tube", "1 Moss Agate"], ["10 Bronze Tube", "10 Moss Agate"], "Trainer"],
+    ["Prep", "Heavy Blasting Powder", "35", ["1 Heavy Stone"], ["35 Heavy Stone"], "", "Trainer. 30 go into the Explosive Sheep and 5 into Solid Shot."],
+    ["125+", "Crafted Solid Shot<small>Hunter ammo</small>", "5 (1,000 bullets)", ["1 Heavy Blasting Powder", "1 Bronze Bar"], ["5 Heavy Blasting Powder", "5 Bronze Bar"], "Level 30, +8.5 DPS", "No recipe item. Skill-ups until about 135."],
+    ["135-150", "Whirring Bronze Gizmo", "23", ["2 Bronze Bar", "1 Wool Cloth"], ["46 Bronze Bar", "23 Wool Cloth"], "Trainer. 15 go into the Explosive Sheep."],
+    ["150-160", "Bronze Framework", "15", ["2 Bronze Bar", "1 Medium Leather", "1 Wool Cloth"], ["30 Bronze Bar", "15 Medium Leather", "15 Wool Cloth"], "Trainer"],
+    ["160-175", "Explosive Sheep", "15", ["1 Bronze Framework", "1 Whirring Bronze Gizmo", "2 Heavy Blasting Powder", "2 Wool Cloth"], ["15 Bronze Framework", "15 Whirring Bronze Gizmo", "30 Heavy Blasting Powder", "30 Wool Cloth"], "Trainer"],
+    ["175-194", "Solid Blasting Powder", "51", ["2 Solid Stone"], ["102 Solid Stone"], "Trainer. 48 go into later steps."],
+    ["194-195", "Gyromatic Micro-Adjustor", "1", ["4 Steel Bar"], ["4 Steel Bar"], "Trainer. Keep it: goggles and scopes need it as a tool."],
+    ["195-200", "Mithril Tube", "5", ["3 Mithril Bar"], ["15 Mithril Bar"], "Trainer"]
+  ]],
+  ["200-300", "Artisan", [
+    ["200-215", "Unstable Trigger", "18", ["1 Mithril Bar", "1 Mageweave Cloth", "1 Solid Blasting Powder"], ["18 Mithril Bar", "18 Mageweave Cloth", "18 Solid Blasting Powder"], "", "Trainer"],
+    ["210+", "Hi-Impact Mithril Slugs<small>Hunter ammo</small>", "5 (1,000 bullets)", ["1 Mithril Bar", "1 Solid Blasting Powder"], ["5 Mithril Bar", "5 Solid Blasting Powder"], "Level 37, +12.5 DPS", "Trainer. Skill-ups until about 230."],
+    ["220", "Mithril Heavy-bore Rifle<small>Hunter gun (make 1)</small>", "1", ["2 Mithril Tube", "1 Unstable Trigger", "1 Heavy Stock", "6 Mithril Bar", "2 Citrine"], ["2 Mithril Tube (spare from the route)", "1 Unstable Trigger (spare)", "1 Heavy Stock", "6 Mithril Bar", "2 Citrine"], "Level 39, 20.17 DPS", "Schematic at skill 220"],
+    ["215-238", "Mithril Casing", "33", ["3 Mithril Bar"], ["99 Mithril Bar"], "", "Trainer"],
+    ["238-250", "Hi-Explosive Bomb", "15", ["2 Mithril Casing", "1 Unstable Trigger", "2 Solid Blasting Powder"], ["30 Mithril Casing", "15 Unstable Trigger", "30 Solid Blasting Powder"], "", "Trainer"],
+    ["240", "Sniper Scope<small>Hunter scope (make 1)</small>", "1", ["1 Mithril Tube", "1 Star Ruby", "2 Truesilver Bar"], ["1 Mithril Tube (spare from the route)", "1 Star Ruby", "2 Truesilver Bar"], "Level 17, +7 damage", "Schematic at skill 240. Skill-ups until about 270."],
+    ["245+", "Mithril Gyro-Shot<small>Hunter ammo</small>", "5 (1,000 bullets)", ["2 Mithril Bar", "2 Solid Blasting Powder"], ["10 Mithril Bar", "10 Solid Blasting Powder"], "Level 44, +15 DPS", "Trainer. Skill-ups until about 265."],
+    ["250-260", "Dense Blasting Powder", "27", ["2 Dense Stone"], ["54 Dense Stone"], "", "Trainer. 5 of these go into Thorium Shells."],
+    ["260-285", "Thorium Widget", "25", ["3 Thorium Bar", "1 Runecloth"], ["75 Thorium Bar", "25 Runecloth"], "Vendor: Sovik (Horde), Gearcutter Cogspinner (Alliance)"],
+    ["285-300", "Thorium Tube", "15", ["6 Thorium Bar"], ["90 Thorium Bar"], "", "Vendor: Xizzer Fizzbolt"],
+    ["285+", "Thorium Shells<small>Hunter ammo</small>", "5 (1,000 bullets)", ["2 Thorium Bar", "1 Dense Blasting Powder"], ["10 Thorium Bar", "5 Dense Blasting Powder"], "Level 52, +17.5 DPS", "Schematic at skill 285. Skill-ups until about 305."]
+  ]]
+];
+
+function list(items) {
+  return '<ul>' + items.map(function (i) { return '<li>' + i + '</li>'; }).join('') + '</ul>';
+}
+
+var html = "";
+BANDS.forEach(function (b) {
+  html += '<tr class="band"><td colspan="7">' + b[0] + '<span>' + b[1] + '</span></td></tr>';
+  b[2].forEach(function (r) {
+    var hunter = r.length > 6 ? r[5] : "";
+    var learned = r[r.length - 1];
+    html += '<tr>' +
+      '<td class="skill">' + r[0] + '</td>' +
+      '<td class="recipe">' + r[1] + '</td>' +
+      '<td class="crafts">' + r[2] + '</td>' +
+      '<td>' + list(r[3]) + '</td>' +
+      '<td>' + list(r[4]) + '</td>' +
+      '<td>' + hunter + '</td>' +
+      '<td class="small">' + learned + '</td></tr>';
+  });
+});
+document.getElementById("rows").innerHTML = html;
+</script>
+</body>
+</html>
