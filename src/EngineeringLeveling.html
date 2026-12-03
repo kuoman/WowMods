@@ -52,6 +52,13 @@ body {
   line-height: 1.5;
 }
 main { max-width: 1100px; margin: 0 auto; padding: 32px 16px 56px; }
+.site { background: var(--surface); border-bottom: 1px solid var(--line); }
+.site nav { max-width: 1100px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.site .brand { font-family: var(--font-display); font-weight: 700; margin-right: 8px; }
+.site a { color: var(--muted); text-decoration: none; padding: 2px 0; border-bottom: 2px solid transparent; }
+.site a:hover { color: var(--ink); }
+.site a[aria-current="page"] { color: var(--accent); font-weight: 600; border-bottom-color: var(--accent); }
+.site a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 h1 {
   font-family: var(--font-display);
   font-size: clamp(1.7rem, 4vw, 2.3rem);
@@ -83,6 +90,14 @@ td ul { margin: 0; padding-left: 18px; }
 </style>
 </head>
 <body>
+<header class="site">
+  <nav aria-label="Site">
+    <span class="brand">WoW Forever Guides</span>
+    <a href="main.html">Home</a>
+    <a href="HordeLevelingZones.html">Horde Leveling Zones</a>
+    <a href="EngineeringLeveling.html" aria-current="page">Hunter Engineering Leveling</a>
+  </nav>
+</header>
 <main>
   <h1>Hunter Engineering Leveling, 1 to 300</h1>
   <p class="intro">The recipes to craft in order for WoW Forever, with the materials each one needs. The Per item column is the cost of one craft. The Total column is everything for that step. The steps follow Wowhead's route for Forever, with the hunter's ammo and one gun added. The Hunter column gives the character level you need to use each gun or bullet.</p>
