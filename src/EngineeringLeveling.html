@@ -22,6 +22,7 @@
   --t3: #7a4fa3; --t3-bg: #ece3f5;
   --t4: #a85a14; --t4-bg: #f8e8d5;
   --on-tier: #ffffff;
+  --q-uncommon: #17761f; --q-rare: #0b5cc2; --q-epic: #8a2fc9;
   --font-display: "Cinzel", Georgia, serif;
   --font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -39,6 +40,7 @@
     --t3: #b48ae0; --t3-bg: #2e2340;
     --t4: #e6a15a; --t4-bg: #3d2a17;
     --on-tier: #14110f;
+    --q-uncommon: #3fd451; --q-rare: #4a9eff; --q-epic: #c27bff;
     color-scheme: dark;
   }
 }
@@ -55,6 +57,7 @@
     --t3: #b48ae0; --t3-bg: #2e2340;
     --t4: #e6a15a; --t4-bg: #3d2a17;
     --on-tier: #14110f;
+    --q-uncommon: #3fd451; --q-rare: #4a9eff; --q-epic: #c27bff;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -111,6 +114,9 @@ td.recipe small { display: block; font-weight: 400; color: var(--muted); }
 td ul { margin: 0; padding-left: 18px; }
 .small { color: var(--muted); font-size: 0.9rem; }
 .wrap td a { color: inherit; text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 2px; }
+.wrap td a.q-uncommon { color: var(--q-uncommon); font-weight: 600; }
+.wrap td a.q-rare { color: var(--q-rare); font-weight: 600; }
+.wrap td a.q-epic { color: var(--q-epic); font-weight: 600; }
 .wrap td a:hover { color: var(--accent); text-decoration-color: var(--accent); }
 .wrap td a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .note { color: var(--muted); font-size: 0.9rem; margin-top: 16px; max-width: 75ch; }
@@ -166,7 +172,7 @@ td ul { margin: 0; padding-left: 18px; }
       </tbody>
     </table>
   </div>
-  <p class="note">Damage, speed and stats come from the WoW Forever item pages on outof.games, with equip levels and DPS checked against Timesaver. Recipe sources come from the same site. It does not show vendor prices or drop rates, and I could not find damage or a recipe source for the three level 56-60 guns. Check the item tooltip in game before relying on any number.</p>
+  <p class="note">Gun names are colored by item quality: green is uncommon, blue is rare and purple is epic. Damage, speed and stats come from the WoW Forever item pages on outof.games, with equip levels and DPS checked against Timesaver. Recipe sources come from the same site. It does not show vendor prices or drop rates, and I could not find damage or a recipe source for the three level 56-60 guns. Check the item tooltip in game before relying on any number.</p>
 
   <h2>Guns you can buy</h2>
   <div class="wrap">
@@ -264,14 +270,24 @@ var IDS = {
   "Rough Boomstick": 4362, "Deadly Blunderbuss": 4369, "Lovingly Crafted Boomstick": 4372,
   "Silver-plated Shotgun": 4379, "Moonsight Rifle": 4383, "Mithril Blunderbuss": 10508,
   "Mithril Heavy-bore Rifle": 10510, "Thorium Rifle": 15995, "Dark Iron Rifle": 16004,
-  "Core Marksman Rifle": 18282, "Hyper Deluxe Sniper Rifle Mk XVII": 279273,
+  "Flawless Arcanite Rifle": 16007, "Core Marksman Rifle": 18282, "Hyper Deluxe Sniper Rifle Mk XVII": 279273,
   "Sniper Scope": 10548, "Booty Bay Bruiser's Buckshot": 274748
+};
+
+// Gun quality from the Forever item pages: green is uncommon, blue is rare, purple is epic.
+var QUAL = {
+  "Rough Boomstick": "uncommon", "Deadly Blunderbuss": "uncommon", "Lovingly Crafted Boomstick": "uncommon",
+  "Silver-plated Shotgun": "uncommon", "Moonsight Rifle": "uncommon", "Mithril Blunderbuss": "uncommon",
+  "Mithril Heavy-bore Rifle": "uncommon", "Thorium Rifle": "uncommon", "Dark Iron Rifle": "rare",
+  "Flawless Arcanite Rifle": "rare", "Booty Bay Bruiser's Buckshot": "rare",
+  "Core Marksman Rifle": "epic", "Hyper Deluxe Sniper Rifle Mk XVII": "epic"
 };
 
 function wh(name) {
   var id = IDS[name];
   var href = id ? WH + "item=" + id : WH + "search?q=" + encodeURIComponent(name).replace(/%20/g, "+");
-  return '<a href="' + href + '" target="_blank" rel="noopener">' + name + '</a>';
+  var cls = QUAL[name] ? ' class="q-' + QUAL[name] + '"' : '';
+  return '<a href="' + href + '"' + cls + ' target="_blank" rel="noopener">' + name + '</a>';
 }
 
 function item(text) {
