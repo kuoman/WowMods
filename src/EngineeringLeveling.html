@@ -110,6 +110,9 @@ td.crafts small { display: block; font-weight: 400; color: var(--muted); }
 td.recipe small { display: block; font-weight: 400; color: var(--muted); }
 td ul { margin: 0; padding-left: 18px; }
 .small { color: var(--muted); font-size: 0.9rem; }
+.wrap td a { color: inherit; text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 2px; }
+.wrap td a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+.wrap td a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .note { color: var(--muted); font-size: 0.9rem; margin-top: 16px; max-width: 75ch; }
 .note + .note { margin-top: 8px; }
 </style>
@@ -143,20 +146,20 @@ td ul { margin: 0; padding-left: 18px; }
 
   <h2>Gun recipes</h2>
   <div class="wrap">
-    <table>
+    <table id="gun-table">
       <thead>
         <tr><th>Gun</th><th>Skill</th><th>Recipe from, with faction and drop level</th><th>Damage</th><th>Stats</th><th>Equip level</th></tr>
       </thead>
       <tbody>
-        <tr><td class="recipe">Rough Boomstick</td><td class="skill">50</td><td>Trainer. Both factions.</td><td>6-13, speed 2.30, 4.1 DPS</td><td>+1 Stamina</td><td class="skill">5</td></tr>
-        <tr><td class="recipe">Deadly Blunderbuss</td><td class="skill">105</td><td>Trainer. Both factions.</td><td>15-28, speed 2.60, 8.3 DPS</td><td>+2 Agility</td><td class="skill">16</td></tr>
-        <tr><td class="recipe">Lovingly Crafted Boomstick</td><td class="skill">120</td><td>Vendor schematic. Fradd Swiftgear, Wetlands (Alliance). Jinky Twizzlefixxit, Thousand Needles (Alliance and Horde). Price not shown.</td><td>12-23, speed 1.80, 9.7 DPS</td><td>+3 Spirit</td><td class="skill">19</td></tr>
-        <tr><td class="recipe">Silver-plated Shotgun</td><td class="skill">130</td><td>Trainer. Both factions.</td><td>19-37, speed 2.70, 10.4 DPS</td><td>+3 Stamina</td><td class="skill">21</td></tr>
-        <tr><td class="recipe">Moonsight Rifle</td><td class="skill">145</td><td>Schematic drop from 442 mobs, for example Addled Leper (Dun Morogh, level 24-25) and Adolescent Whelp (Swamp of Sorrows, level 34-35). Both factions. Drop rate not shown.</td><td>14-26, speed 1.70, 11.8 DPS</td><td>+3 Hit</td><td class="skill">24</td></tr>
-        <tr><td class="recipe">Mithril Blunderbuss</td><td class="skill">205</td><td>Trainer. Both factions.</td><td>36-68, speed 2.90, 17.9 DPS</td><td>+5 Agility</td><td class="skill">36</td></tr>
-        <tr><td class="recipe">Mithril Heavy-bore Rifle</td><td class="skill">220</td><td>Schematic drop from 412 mobs, for example Ambereye Basilisk Elite (Desolace, level 40-41) and Andre Firebeard (Tanaris, level 45). Both factions. Drop rate not shown.</td><td>41-76, speed 2.90, 20.2 DPS</td><td>+14 Ranged Attack Power</td><td class="skill">39</td></tr>
-        <tr><td class="recipe">Thorium Rifle</td><td class="skill">260</td><td>Schematic drop from 608 mobs, for example Abomination (Eastern Plaguelands, level 59-60) and Alshirr Banebreath (Felwood, level 54). Both factions. Drop rate not shown.</td><td>42-79, speed 2.50, 24.2 DPS</td><td>+17 Ranged Attack Power</td><td class="skill">47</td></tr>
-        <tr><td class="recipe">Dark Iron Rifle</td><td class="skill">275</td><td>Schematic drop from Doomforge Craftsman (Blackrock Depths, Shadowforge City, level 52-54). Both factions. Drop rate not shown. Craft it at the Black Anvil.</td><td>53-100, speed 2.70, 28.3 DPS. Chance on hit: Shadow Shot for 21-31 Shadow damage.</td><td>None</td><td class="skill">50</td></tr>
+        <tr><td class="recipe">Rough Boomstick</td><td class="skill">50</td><td>Trainer</td><td>6-13, speed 2.30, 4.1 DPS</td><td>+1 Stamina</td><td class="skill">5</td></tr>
+        <tr><td class="recipe">Deadly Blunderbuss</td><td class="skill">105</td><td>Trainer</td><td>15-28, speed 2.60, 8.3 DPS</td><td>+2 Agility</td><td class="skill">16</td></tr>
+        <tr><td class="recipe">Lovingly Crafted Boomstick</td><td class="skill">120</td><td>Vendor schematic. Jinky Twizzlefixxit, Thousand Needles. Price not shown.</td><td>12-23, speed 1.80, 9.7 DPS</td><td>+3 Spirit</td><td class="skill">19</td></tr>
+        <tr><td class="recipe">Silver-plated Shotgun</td><td class="skill">130</td><td>Trainer</td><td>19-37, speed 2.70, 10.4 DPS</td><td>+3 Stamina</td><td class="skill">21</td></tr>
+        <tr><td class="recipe">Moonsight Rifle</td><td class="skill">145</td><td>Schematic drop from 442 mobs, for example Addled Leper (Dun Morogh, level 24-25) and Adolescent Whelp (Swamp of Sorrows, level 34-35). Drop rate not shown.</td><td>14-26, speed 1.70, 11.8 DPS</td><td>+3 Hit</td><td class="skill">24</td></tr>
+        <tr><td class="recipe">Mithril Blunderbuss</td><td class="skill">205</td><td>Trainer</td><td>36-68, speed 2.90, 17.9 DPS</td><td>+5 Agility</td><td class="skill">36</td></tr>
+        <tr><td class="recipe">Mithril Heavy-bore Rifle</td><td class="skill">220</td><td>Schematic drop from 412 mobs, for example Ambereye Basilisk Elite (Desolace, level 40-41) and Andre Firebeard (Tanaris, level 45). Drop rate not shown.</td><td>41-76, speed 2.90, 20.2 DPS</td><td>+14 Ranged Attack Power</td><td class="skill">39</td></tr>
+        <tr><td class="recipe">Thorium Rifle</td><td class="skill">260</td><td>Schematic drop from 608 mobs, for example Abomination (Eastern Plaguelands, level 59-60) and Alshirr Banebreath (Felwood, level 54). Drop rate not shown.</td><td>42-79, speed 2.50, 24.2 DPS</td><td>+17 Ranged Attack Power</td><td class="skill">47</td></tr>
+        <tr><td class="recipe">Dark Iron Rifle</td><td class="skill">275</td><td>Schematic drop from Doomforge Craftsman (Blackrock Depths, Shadowforge City, level 52-54). Drop rate not shown. Craft it at the Black Anvil.</td><td>53-100, speed 2.70, 28.3 DPS. Chance on hit: Shadow Shot for 21-31 Shadow damage.</td><td>None</td><td class="skill">50</td></tr>
         <tr><td class="recipe">Flawless Arcanite Rifle</td><td class="skill">300</td><td>Schematic at skill 300. Source not found.</td><td>Not found, 31.17 DPS</td><td>+9 Stamina, +10 Ranged Attack Power</td><td class="skill">56</td></tr>
         <tr><td class="recipe">Core Marksman Rifle</td><td class="skill">300</td><td>Schematic at skill 300. Source not found.</td><td>Not found, 36.8 DPS</td><td>+22 Ranged Attack Power, +1% Hit</td><td class="skill">60</td></tr>
         <tr><td class="recipe">Hyper Deluxe Sniper Rifle Mk XVII</td><td class="skill">300</td><td>Schematic at skill 300. Source not found.</td><td>Not found, 36.8 DPS</td><td>+8 Stamina, +6 Spirit, +21 Ranged Attack Power</td><td class="skill">60</td></tr>
@@ -167,12 +170,12 @@ td ul { margin: 0; padding-left: 18px; }
 
   <h2>Guns you can buy</h2>
   <div class="wrap">
-    <table>
+    <table id="buy-table">
       <thead>
         <tr><th>Gun</th><th>Vendor</th><th>Reputation</th><th>Cost</th><th>Damage</th><th>Stats</th><th>Equip level</th></tr>
       </thead>
       <tbody>
-        <tr><td class="recipe">Booty Bay Bruiser's Buckshot</td><td>Gezzy Gunkgear, Booty Bay Quartermaster, Booty Bay (Stranglethorn Vale). Both factions.</td><td>Honored with Booty Bay</td><td>About 3 gold 10 silver (one source says 3 gold 27 silver)</td><td>35-66, speed 2.80, 18 DPS</td><td>+3 Stamina, +9 Attack Power</td><td class="skill">30</td></tr>
+        <tr><td class="recipe">Booty Bay Bruiser's Buckshot</td><td>Gezzy Gunkgear, Booty Bay Quartermaster, Booty Bay (Stranglethorn Vale).</td><td>Honored with Booty Bay</td><td>About 3 gold 10 silver (one source says 3 gold 27 silver)</td><td>35-66, speed 2.80, 18 DPS</td><td>+3 Stamina, +9 Attack Power</td><td class="skill">30</td></tr>
       </tbody>
     </table>
   </div>
@@ -199,7 +202,7 @@ td ul { margin: 0; padding-left: 18px; }
     <div class="card"><h3>Expert</h3>Roxxik (Orgrimmar)</div>
     <div class="card"><h3>Artisan</h3>Buzzek Bracketswing (Tanaris)</div>
     <div class="card"><h3>Goblin</h3>Nixx Sprocketspring (Tanaris), Melbin Powderfuse (Riverglades)</div>
-    <div class="card"><h3>Gnomish</h3>Sources disagree: Tinkmaster Overspark (Ironforge) or Oglethorpe Obnoticus (Stranglethorn Vale).</div>
+    <div class="card"><h3>Gnomish</h3>Oglethorpe Obnoticus (Stranglethorn Vale).</div>
   </div>
 
   <p class="note">Crafts: bullets are made until they turn grey, each gun and scope is made once, and everything else is made as needed. The number in brackets is an estimate for the step and can run a little over. Powders marked as needed depend on how many bullets you make, so they have no estimate.</p>
@@ -255,8 +258,52 @@ var ROWS = [
   ["285-300", "Thorium Shells<small>Hunter ammo</small>", AMMO, ["2 Thorium Bar", "1 Dense Blasting Powder"], "Level 52, +17.5 DPS", "Schematic at skill 285. Still orange at 300."]
 ];
 
+// Every item links to Wowhead's WoW Forever database. Items with a known ID link to their page, the rest to a search.
+var WH = "https://www.wowhead.com/forever/";
+var IDS = {
+  "Rough Boomstick": 4362, "Deadly Blunderbuss": 4369, "Lovingly Crafted Boomstick": 4372,
+  "Silver-plated Shotgun": 4379, "Moonsight Rifle": 4383, "Mithril Blunderbuss": 10508,
+  "Mithril Heavy-bore Rifle": 10510, "Thorium Rifle": 15995, "Dark Iron Rifle": 16004,
+  "Core Marksman Rifle": 18282, "Hyper Deluxe Sniper Rifle Mk XVII": 279273,
+  "Sniper Scope": 10548, "Booty Bay Bruiser's Buckshot": 274748
+};
+
+function wh(name) {
+  var id = IDS[name];
+  var href = id ? WH + "item=" + id : WH + "search?q=" + encodeURIComponent(name).replace(/%20/g, "+");
+  return '<a href="' + href + '" target="_blank" rel="noopener">' + name + '</a>';
+}
+
+function item(text) {
+  var m = text.match(/^(\d+ )?(.*)$/);
+  return (m[1] || "") + wh(m[2]);
+}
+
+// Schematic items. Known IDs link to the item, the rest to a search for "Schematic: name".
+var SCHEM = {
+  "Lovingly Crafted Boomstick": 13309, "Moonsight Rifle": 4412, "Mithril Heavy-bore Rifle": 10604,
+  "Sniper Scope": 10608, "Thorium Shells": 16051, "Thorium Rifle": 16043, "Dark Iron Rifle": 16048,
+  "Flawless Arcanite Rifle": 16056, "Core Marksman Rifle": 18292, "Hyper Deluxe Sniper Rifle Mk XVII": 279322
+};
+
+function schem(name, label) {
+  var id = SCHEM[name];
+  var href = id ? WH + "item=" + id : WH + "search?q=" + encodeURIComponent("Schematic: " + name).replace(/%20/g, "+");
+  return '<a href="' + href + '" target="_blank" rel="noopener">' + label + '</a>';
+}
+
+function learnedCell(recipe, text) {
+  if (!/^Schematic/.test(text)) return text;
+  return schem(recipe.split("<small>")[0], "Schematic") + text.slice("Schematic".length);
+}
+
+function recipeCell(text) {
+  var parts = text.split("<small>");
+  return wh(parts[0]) + (parts[1] ? "<small>" + parts[1] : "");
+}
+
 function list(items) {
-  return '<ul>' + items.map(function (i) { return '<li>' + i + '</li>'; }).join('') + '</ul>';
+  return '<ul>' + items.map(function (i) { return '<li>' + item(i) + '</li>'; }).join('') + '</ul>';
 }
 
 // Shading follows each rank's skill range. The bold rows say when to train, which is earlier.
@@ -295,13 +342,25 @@ ROWS.forEach(function (r) {
   var cls = TIERS[tierOf(n)].cls;
   html += '<tr class="row ' + cls + '">' +
     '<td class="skill">' + r[0] + '</td>' +
-    '<td class="recipe">' + r[1] + '</td>' +
+    '<td class="recipe">' + recipeCell(r[1]) + '</td>' +
     '<td class="crafts">' + r[2] + '</td>' +
     '<td>' + list(r[3]) + '</td>' +
     '<td>' + r[4] + '</td>' +
-    '<td class="small">' + r[5] + '</td></tr>';
+    '<td class="small">' + learnedCell(r[1], r[5]) + '</td></tr>';
 });
 document.getElementById("rows").innerHTML = html;
+
+document.querySelectorAll("#gun-table td.recipe, #buy-table td.recipe").forEach(function (td) {
+  td.innerHTML = wh(td.textContent);
+});
+
+document.querySelectorAll("#gun-table tbody tr").forEach(function (tr) {
+  var cells = tr.querySelectorAll("td");
+  var gun = cells[0].textContent;
+  if (SCHEM[gun]) {
+    cells[2].innerHTML = cells[2].textContent.replace(/[Ss]chematic/, function (w) { return schem(gun, w); });
+  }
+});
 </script>
 </body>
 </html>
