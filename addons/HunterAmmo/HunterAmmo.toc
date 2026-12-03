@@ -1,0 +1,15 @@
+## Interface: 16001, 120007, 120000
+## Title: Hunter Ammo
+## Notes: Hunter ammo tracker for WoW-Forever and Classic: shows ammo count, ammo type and free quiver/pouch space on a movable bar, a minimap button and as a Broker plugin (Bazooka). Optional low-ammo warning and auto-buy at vendors.
+## Author: KK-Ray
+## Version: 2.4.2
+## IconTexture: Interface\AddOns\HunterAmmo\Media\icon256.tga
+## SavedVariables: HunterAmmoDB
+## OptionalDeps: Bazooka, Broker_Anything, SharedMedia
+
+libs\LibStub\LibStub.lua
+libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+libs\LibSharedMedia-3.0\LibSharedMedia-3.0.lua
+libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+
+HunterAmmo.lua
