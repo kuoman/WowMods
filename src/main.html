@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WoW Forever Guides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: a title and a grid of guide cards. */
+:root {
+  --bg: #f4f1ec;
+  --surface: #ffffff;
+  --ink: #23201e;
+  --muted: #6b645e;
+  --line: #ddd6cd;
+  --accent: #a3201b;
+  --font-display: "Cinzel", Georgia, serif;
+  --font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17151a;
+    --surface: #211e25;
+    --ink: #ece7e1;
+    --muted: #a39b94;
+    --line: #38333c;
+    --accent: #e0554d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17151a;
+  --surface: #211e25;
+  --ink: #ece7e1;
+  --muted: #a39b94;
+  --line: #38333c;
+  --accent: #e0554d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.site { background: var(--surface); border-bottom: 1px solid var(--line); }
+.site nav { max-width: 900px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.site .brand { font-family: var(--font-display); font-weight: 700; margin-right: 8px; }
+.site a { color: var(--muted); text-decoration: none; padding: 2px 0; border-bottom: 2px solid transparent; }
+.site a:hover { color: var(--ink); }
+.site a[aria-current="page"] { color: var(--accent); font-weight: 600; border-bottom-color: var(--accent); }
+.site a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main { max-width: 900px; margin: 0 auto; padding: 32px 16px 56px; }
+h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 4vw, 2.3rem);
+  margin: 0 0 8px;
+  text-wrap: balance;
+}
+.intro { color: var(--muted); max-width: 65ch; margin: 0 0 24px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.card {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+  color: inherit;
+  text-decoration: none;
+}
+.card:hover { border-color: var(--accent); }
+.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.card h2 { font-family: var(--font-display); font-size: 1.15rem; margin: 0 0 4px; color: var(--accent); }
+.card p { margin: 0; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="site">
+  <nav aria-label="Site">
+    <span class="brand">WoW Forever Guides</span>
+    <a href="main.html" aria-current="page">Home</a>
+    <a href="HordeLevelingZones.html">Horde Leveling Zones</a>
+    <a href="EngineeringLeveling.html">Hunter Engineering Leveling</a>
+  </nav>
+</header>
+<main>
+  <h1>WoW Forever Guides</h1>
+  <p class="intro">Leveling guides for a Horde hunter in WoW Forever.</p>
+
+  <div class="grid">
+    <a class="card" href="HordeLevelingZones.html">
+      <h2>Horde Leveling Zones</h2>
+      <p>Which zones to quest in at each level from 1 to 60, with directions, towns and dungeons.</p>
+    </a>
+    <a class="card" href="EngineeringLeveling.html">
+      <h2>Hunter Engineering Leveling</h2>
+      <p>The Engineering route from 1 to 300 with materials, hunter ammo, one gun and one scope.</p>
+    </a>
+  </div>
+</main>
+</body>
+</html>
