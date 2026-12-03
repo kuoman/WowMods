@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horde Leveling Route</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one route table grouped by level band. */
+:root {
+  --bg: #f4f1ec;
+  --surface: #ffffff;
+  --ink: #23201e;
+  --muted: #6b645e;
+  --line: #ddd6cd;
+  --accent: #a3201b;
+  --band: #ece6dd;
+  --font-display: "Cinzel", Georgia, serif;
+  --font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17151a;
+    --surface: #211e25;
+    --ink: #ece7e1;
+    --muted: #a39b94;
+    --line: #38333c;
+    --accent: #e0554d;
+    --band: #2b2730;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17151a;
+  --surface: #211e25;
+  --ink: #ece7e1;
+  --muted: #a39b94;
+  --line: #38333c;
+  --accent: #e0554d;
+  --band: #2b2730;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+main { max-width: 1100px; margin: 0 auto; padding: 32px 16px 56px; }
+h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 4vw, 2.3rem);
+  margin: 0 0 8px;
+  text-wrap: balance;
+}
+.intro { color: var(--muted); max-width: 65ch; margin: 0 0 20px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.controls button {
+  font: inherit;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.controls button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.controls button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; min-width: 760px; }
+th, td { text-align: left; padding: 10px 14px; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--surface); }
+tr:last-child td { border-bottom: 0; }
+tr.band td { background: var(--band); font-family: var(--font-display); font-weight: 700; padding: 8px 14px; }
+tr.band td span { color: var(--muted); font-family: var(--font-body); font-weight: 400; margin-left: 8px; font-variant-numeric: tabular-nums; }
+td.zone { font-weight: 600; }
+td.zone small { display: block; font-weight: 400; color: var(--muted); }
+.note { color: var(--muted); font-size: 0.9rem; margin-top: 16px; max-width: 70ch; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Horde Leveling Route, 1 to 60</h1>
+  <p class="intro">Where to be at each point in your levels, split into early, mid and late bands for each decade. The Where column gives compass directions from a neighboring zone. The Notes column names the zone's towns and its dungeon, if it has one. Zones repeat across bands when they cover several levels.</p>
+
+  <div class="controls" role="group" aria-label="Filter by continent">
+    <button type="button" data-filter="all" aria-pressed="true">All</button>
+    <button type="button" data-filter="Kalimdor" aria-pressed="false">Kalimdor</button>
+    <button type="button" data-filter="Eastern Kingdoms" aria-pressed="false">Eastern Kingdoms</button>
+  </div>
+
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr><th>Zone</th><th>Where (rough compass directions)</th><th>Notes</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <p class="note">Directions are approximate and from memory, so check your in-game map. Riverglades and Zephras Isle are new in WoW Forever. Their details come from fan sites and beta data, and the live game may differ. Sources give Riverglades as 33 to 45, with 36 to 44 most common, so quest there at 36-41. Zephras Isle is the Horde Skyborne start (1-12) and always shows, whatever the continent filter says.</p>
+</main>
+
+<script>
+// key: [zone, continent, where, notes]
+var Z = {
+  start1: ["Durotar / Mulgore / Tirisfal Glades", "Kalimdor", "Your race's start zone. Durotar is east of The Barrens, Mulgore south-west of it, Tirisfal north of Silverpine Forest.", "Razor Hill (Durotar), Bloodhoof Village (Mulgore), Brill (Tirisfal). No dungeon."],
+  zephras: ["Zephras Isle (Skyborne start)", "Skywall", "A floating island in Skywall, not on Kalimdor or the Eastern Kingdoms. A skyship from Valanaar lands at Skywatcher Plateau in north-west Mulgore, below Stonetalon Pass.", "Thendal Village, Valanaar. No dungeon. Leave at about 12."],
+  silver: ["Silverpine Forest", "Eastern Kingdoms", "South of Tirisfal Glades, north-west of Hillsbrad Foothills.", "The Sepulcher. Shadowfang Keep."],
+  barrens: ["The Barrens", "Kalimdor", "West of Durotar, north of Mulgore, south of Ashenvale.", "The Crossroads, Ratchet, Camp Taurajo. Wailing Caverns, Razorfen Kraul."],
+  ash: ["Ashenvale", "Kalimdor", "North of The Barrens, west of Azshara, south of Felwood.", "Splintertree Post, Zoram'gar Outpost. Blackfathom Deeps."],
+  hills: ["Hillsbrad Foothills", "Eastern Kingdoms", "South-east of Silverpine Forest, north-west of Arathi Highlands.", "Tarren Mill. No dungeon."],
+  stone: ["Stonetalon Mountains", "Kalimdor", "South of Ashenvale, west of The Barrens, north of Desolace.", "Sun Rock Retreat. No dungeon."],
+  tn: ["Thousand Needles", "Kalimdor", "South of The Barrens, north of Tanaris, east of Feralas.", "Freewind Post. No dungeon."],
+  nstv: ["Northern Stranglethorn Vale", "Eastern Kingdoms", "South of Duskwood, north of the Cape of Stranglethorn, west of Swamp of Sorrows.", "Grom'gol Base Camp. No dungeon."],
+  arathi: ["Arathi Highlands", "Eastern Kingdoms", "South-east of Hillsbrad Foothills, north of Wetlands, west of The Hinterlands.", "Hammerfall. No dungeon."],
+  desolace: ["Desolace", "Kalimdor", "South of Stonetalon Mountains, north of Feralas.", "Shadowprey Village. Maraudon."],
+  dust: ["Dustwallow Marsh", "Kalimdor", "South-east of The Barrens, east of Thousand Needles, north of Tanaris.", "Brackenwall Village. No dungeon."],
+  swamp: ["Swamp of Sorrows", "Eastern Kingdoms", "East of Stranglethorn Vale, south of Deadwind Pass, north of Blasted Lands.", "Stonard. The Temple of Atal'Hakkar (Sunken Temple)."],
+  bad: ["Badlands", "Eastern Kingdoms", "South of Loch Modan, north of Searing Gorge, south-east of Wetlands.", "Kargath. Uldaman."],
+  river: ["Riverglades", "Eastern Kingdoms", "East of Badlands and Burning Steppes. Boat from Steamwheedle Port, the east docks of Tanaris, to Powderfuse Port.", "Powderfuse Port, Rog'mar. Krol'dok Stronghold."],
+  cape: ["Cape of Stranglethorn / Southern Stranglethorn Vale", "Eastern Kingdoms", "South of Northern Stranglethorn Vale.", "Booty Bay. No dungeon."],
+  tan: ["Tanaris", "Kalimdor", "South of Thousand Needles, east of Un'Goro Crater, south-east of Dustwallow Marsh.", "Gadgetzan, Steamwheedle Port. Zul'Farrak."],
+  feral: ["Feralas", "Kalimdor", "South of Desolace, west of Thousand Needles.", "Camp Mojache. Dire Maul."],
+  hint: ["The Hinterlands", "Eastern Kingdoms", "East of Arathi Highlands, south-east of Western Plaguelands.", "Revantusk Village. No dungeon."],
+  sear: ["Searing Gorge", "Eastern Kingdoms", "South of Badlands, north of Burning Steppes.", "Thorium Point. Blackrock Depths (via Blackrock Mountain)."],
+  blast: ["Blasted Lands", "Eastern Kingdoms", "South of Swamp of Sorrows.", "Nethergarde Keep (Alliance fort). No dungeon."],
+  azs: ["Azshara", "Kalimdor", "North-east of Durotar, east of Ashenvale.", "Valormok. No dungeon."],
+  ungoro: ["Un'Goro Crater", "Kalimdor", "South-west of Tanaris, north of Silithus.", "Marshal's Refuge. No dungeon."],
+  fel: ["Felwood", "Kalimdor", "North of Ashenvale, south-west of Winterspring.", "Bloodvenom Post. No dungeon."],
+  steppes: ["Burning Steppes", "Eastern Kingdoms", "South of Searing Gorge, west of Riverglades.", "Flame Crest. Blackrock Depths, Lower Blackrock Spire (via Blackrock Mountain)."],
+  wpl: ["Western Plaguelands", "Eastern Kingdoms", "East of Tirisfal Glades, west of Eastern Plaguelands, north of Hillsbrad Foothills.", "The Bulwark, Andorhal. Scholomance."],
+  winter: ["Winterspring", "Kalimdor", "North-east of Felwood, north of Azshara.", "Everlook. No dungeon."],
+  epl: ["Eastern Plaguelands", "Eastern Kingdoms", "East of Western Plaguelands.", "Light's Hope Chapel. Stratholme."],
+  sili: ["Silithus", "Kalimdor", "South of Un'Goro Crater, south-west of Tanaris.", "Cenarion Hold. No dungeon."]
+};
+
+// [band name, levels, zone keys]
+var BANDS = [
+  ["Starting zones", "1-9", ["start1", "zephras"]],
+  ["Early 10s", "10-13", ["zephras", "silver", "barrens"]],
+  ["Mid 10s", "14-16", ["barrens"]],
+  ["Late 10s", "17-19", ["barrens", "ash"]],
+  ["Early 20s", "20-23", ["ash", "hills", "stone"]],
+  ["Mid 20s", "24-26", ["hills", "stone", "tn"]],
+  ["Late 20s", "27-29", ["hills", "tn"]],
+  ["Early 30s", "30-33", ["nstv", "arathi", "desolace"]],
+  ["Mid 30s", "34-36", ["desolace", "arathi", "dust", "swamp"]],
+  ["Late 30s", "37-39", ["bad", "dust", "river"]],
+  ["Early 40s", "40-43", ["river", "cape", "tan", "feral", "hint"]],
+  ["Mid 40s", "44-46", ["sear", "blast", "hint"]],
+  ["Late 40s", "47-49", ["azs", "ungoro", "fel"]],
+  ["Early 50s", "50-53", ["ungoro", "fel", "steppes"]],
+  ["Mid 50s", "54-56", ["wpl", "winter"]],
+  ["Late 50s", "57-60", ["epl", "winter", "sili"]]
+];
+
+var body = document.getElementById("rows");
+var buttons = document.querySelectorAll(".controls button");
+
+function render(filter) {
+  var html = "";
+  BANDS.forEach(function (b) {
+    var rows = "";
+    b[2].forEach(function (k) {
+      var z = Z[k];
+      if (filter !== "all" && z[1] !== filter && z[1] !== "Skywall") return;
+      rows += '<tr>' +
+        '<td class="zone">' + z[0] + '<small>' + z[1] + '</small></td>' +
+        '<td>' + z[2] + '</td>' +
+        '<td>' + z[3] + '</td></tr>';
+    });
+    if (rows) {
+      html += '<tr class="band"><td colspan="3">' + b[0] + '<span>levels ' + b[1] + '</span></td></tr>' + rows;
+    }
+  });
+  body.innerHTML = html;
+}
+
+buttons.forEach(function (b) {
+  b.addEventListener("click", function () {
+    buttons.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+    render(b.getAttribute("data-filter"));
+  });
+});
+render("all");
+</script>
+</body>
+</html>
