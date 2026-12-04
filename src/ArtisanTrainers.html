@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horde Artisan Profession Trainers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: how Artisan works, a jump list, then one trainer table per profession. */
+:root {
+  --bg: #f4f1ec;
+  --surface: #ffffff;
+  --ink: #23201e;
+  --muted: #6b645e;
+  --line: #ddd6cd;
+  --accent: #a3201b;
+  --font-display: "Cinzel", Georgia, serif;
+  --font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17151a;
+    --surface: #211e25;
+    --ink: #ece7e1;
+    --muted: #a39b94;
+    --line: #38333c;
+    --accent: #e0554d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17151a;
+  --surface: #211e25;
+  --ink: #ece7e1;
+  --muted: #a39b94;
+  --line: #38333c;
+  --accent: #e0554d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.5; }
+main { max-width: 900px; margin: 0 auto; padding: 32px 16px 56px; }
+.site { background: var(--surface); border-bottom: 1px solid var(--line); }
+.site nav { max-width: 900px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.site .brand { font-family: var(--font-display); font-weight: 700; margin-right: 8px; }
+.site a { color: var(--muted); text-decoration: none; padding: 2px 0; border-bottom: 2px solid transparent; }
+.site a:hover { color: var(--ink); }
+.site a[aria-current="page"] { color: var(--accent); font-weight: 600; border-bottom-color: var(--accent); }
+.site a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1 { font-family: var(--font-display); font-size: clamp(1.7rem, 4vw, 2.3rem); margin: 0 0 8px; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-size: 1.25rem; margin: 32px 0 12px; scroll-margin-top: 12px; }
+.intro { color: var(--muted); max-width: 65ch; margin: 0 0 20px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.card ul, .card ol { margin: 0; padding-left: 20px; }
+.card li + li { margin-top: 6px; }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; }
+.jump a { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px; color: var(--ink); text-decoration: none; font-size: 0.95rem; }
+.jump a:hover { border-color: var(--accent); color: var(--accent); }
+.jump a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; min-width: 560px; }
+th, td { text-align: left; padding: 10px 14px; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+td.n { font-weight: 600; }
+td.c { white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.m { color: var(--muted); font-size: 0.9rem; }
+.note { color: var(--muted); font-size: 0.9rem; margin: 0 0 10px; }
+</style>
+</head>
+<body>
+<header class="site">
+  <nav aria-label="Site">
+    <span class="brand">WoW Forever Guides</span>
+    <a href="main.html">Home</a>
+    <a href="HordeLevelingZones.html">Horde Leveling Zones</a>
+    <a href="EngineeringLeveling.html">Pragmatic Hunter Engineering Leveling</a>
+    <a href="ArtisanTrainers.html" aria-current="page">Horde Artisan Trainers</a>
+    <a href="HunterFastPets.html">Hunter Fast Pets</a>
+  </nav>
+</header>
+<main>
+  <h1>Horde Artisan Profession Trainers</h1>
+  <div class="card">
+    <ul>
+      <li><b>Skill:</b> train Artisan once your skill reaches <b>200</b>.</li>
+      <li><b>Character level:</b> you must be level <b>35</b>.</li>
+      <li><b>Trainer:</b> a normal trainer is not enough. It has to be an Artisan trainer, listed below. Expert trainers (the ones with an "Artisan" title) only teach up to 225.</li>
+      <li><b>Cooking, Fishing, First Aid:</b> no trainer. Artisan comes from a quest, described at the bottom.</li>
+    </ul>
+  </div>
+  <nav class="jump" aria-label="Professions"><a href="#alchemy">Alchemy</a><a href="#blacksmithing">Blacksmithing</a><a href="#enchanting">Enchanting</a><a href="#engineering">Engineering</a><a href="#leatherworking">Leatherworking</a><a href="#tailoring">Tailoring</a><a href="#cooking">Cooking</a><a href="#fishing">Fishing</a><a href="#first-aid">First Aid</a></nav>
+  <section id="alchemy">
+    <h2>Alchemy</h2>
+    
+    <div class="wrap"><table><thead><tr><th>Trainer</th><th>Zone</th><th>Location</th><th>Coords</th><th></th></tr></thead><tbody><tr><td class="n">Rogvar</td><td>Swamp of Sorrows</td><td>Stonard</td><td class="c">48.4, 55.5</td><td class="m"></td></tr></tbody></table></div>
+  </section>
+  <section id="blacksmithing">
+    <h2>Blacksmithing</h2>
+    <p class="note">Neutral Artisan trainer in Booty Bay. Saru Steelfury in Orgrimmar only teaches Expert.</p>
+    <div class="wrap"><table><thead><tr><th>Trainer</th><th>Zone</th><th>Location</th><th>Coords</th><th></th></tr></thead><tbody><tr><td class="n">Brikk Keencraft</td><td>Stranglethorn Vale</td><td>Booty Bay</td><td class="c">29.0, 75.5</td><td class="m">Neutral</td></tr></tbody></table></div>
+  </section>
+  <section id="enchanting">
+    <h2>Enchanting</h2>
+    <p class="note">Hgarth in Stonetalon only teaches Expert.</p>
+    <div class="wrap"><table><thead><tr><th>Trainer</th><th>Zone</th><th>Location</th><th>Coords</th><th></th></tr></thead><tbody><tr><td class="n">Annora</td><td>Uldaman (dungeon)</td><td>Dungeon</td><td class="c">&mdash;</td><td class="m">Neutral</td></tr></tbody></table></div>
+  </section>
+  <section id="engineering">
+    <h2>Engineering</h2>
+    <p class="note">Neutral Artisan trainer in Gadgetzan. Roxxik in Orgrimmar only teaches Expert.</p>
+    <div class="wrap"><table><thead><tr><th>Trainer</th><th>Zone</th><th>Location</th><th>Coords</th><th></th></tr></thead><tbody><tr><td class="n">Buzzek Bracketswing</td><td>Tanaris</td><td>Gadgetzan</td><td class="c">52.2, 27.5</td><td class="m">Neutral</td></tr></tbody></table></div>
+  </section>
+  <section id="leatherworking">
+    <h2>Leatherworking</h2>
+    <p class="note">Hahrana is the only Horde Artisan trainer. Una in Thunder Bluff only teaches Expert.</p>
+    <div class="wrap"><table><thead><tr><th>Trainer</th><th>Zone</th><th>Location</th><th>Coords</th><th></th></tr></thead><tbody><tr><td class="n">Hahrana Ironhide</td><td>Feralas</td><td>Camp Mojache</td><td class="c">74.4, 43.0</td><td class="m"></td></tr></tbody></table></div>
+  </section>
+  <section id="tailoring">
+    <h2>Tailoring</h2>
+    <p class="note">Daryl Stack is the only Horde Artisan trainer. Josef Gregorian in Undercity only teaches Expert.</p>
+    <div class="wrap"><table><thead><tr><th>Trainer</th><th>Zone</th><th>Location</th><th>Coords</th><th></th></tr></thead><tbody><tr><td class="n">Daryl Stack</td><td>Hillsbrad Foothills</td><td>Tarren Mill</td><td class="c">63.5, 20.8</td><td class="m"></td></tr></tbody></table></div>
+  </section>
+  <section id="cooking">
+    <h2>Cooking</h2>
+    <p class="note">No Artisan trainer. It is a book and a quest instead.</p>
+    <div class="card steps"><ol><li><b>Expert (skill 125, 1g):</b> buy the Expert Cookbook from Wulan in Desolace. Shandrina in Ashenvale also sells it, but that is an Alliance town.</li>
+<li><b>Artisan (level 35):</b> bring <b>12 Giant Egg</b>, <b>10 Zesty Clam Meat</b> and <b>20 Alterac Swiss</b> to <b>Dirge Quikcleave</b> in Gadgetzan, Tanaris, for the <i>Clamlette Surprise</i> quest.</li></ol></div>
+  </section>
+  <section id="fishing">
+    <h2>Fishing</h2>
+    <p class="note">No Artisan trainer. It is a book and a quest instead.</p>
+    <div class="card steps"><ol><li><b>Expert (skill 125, level 20, 1g):</b> buy <i>Expert Fishing - The Bass and You</i> from Old Man Heming in Booty Bay. It doesn't bind.</li>
+<li><b>Artisan (level 35):</b> take Nat Pagle's quest in Dustwallow Marsh. Catch four rare fish for him, one each in Swamp of Sorrows, Desolace, Feralas and Stranglethorn Vale.</li></ol></div>
+  </section>
+  <section id="first-aid">
+    <h2>First Aid</h2>
+    <p class="note">No Artisan trainer. It is a book and a quest instead.</p>
+    <div class="card steps"><ol><li><b>Expert (skill 125, 1g):</b> buy <i>Expert First Aid - Under Wraps</i> from Balai Lok'Wein in Brackenwall Village, Dustwallow Marsh.</li>
+<li><b>Artisan (level 35, skill 225):</b> do the <i>Triage</i> quest for <b>Doctor Gregory Victor</b> in Hammerfall, Arathi Highlands. Save 15 wounded soldiers before 6 of them die. Arnok in Orgrimmar sends you there.</li></ol></div>
+  </section>
+</main>
+</body>
+</html>
