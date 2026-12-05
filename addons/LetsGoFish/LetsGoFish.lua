@@ -3,7 +3,7 @@
 --              rod equipped     -> cast Fishing
 -- Right-click: put your saved weapon/shield back
 -- Shift-drag to move. /lgf for options.
--- Minimap icon: left-click shows/hides all of the above, right-click opens options.
+-- Minimap icon: left-click shows/hides all of the above, right-click or shift-click opens options.
 
 local ADDON = "LetsGoFish"
 local MAINHAND, OFFHAND = 16, 17
@@ -832,7 +832,7 @@ local function CreateMinimapButton()
     border:SetPoint("TOPLEFT")
 
     b:SetScript("OnClick", function(_, button)
-        if button == "RightButton" then OpenOptions() else ToggleFishingUI() end
+        if button == "RightButton" or IsShiftKeyDown() then OpenOptions() else ToggleFishingUI() end
     end)
 
     b:SetScript("OnDragStart", function(self)
@@ -851,7 +851,7 @@ local function CreateMinimapButton()
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
         GameTooltip:AddLine("Let's Go Fish!")
         GameTooltip:AddLine("Left-click: show/hide the fishing button", 1, 1, 1)
-        GameTooltip:AddLine("Right-click: options", 1, 1, 1)
+        GameTooltip:AddLine("Right-click or Shift-click: options", 1, 1, 1)
         GameTooltip:AddLine("Drag: move this icon", 0.7, 0.7, 0.7)
         GameTooltip:Show()
     end)
