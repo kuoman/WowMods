@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horde Tailoring 1-300 Without Exotic Materials</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: trainer requirements, shopping totals per skill band, then one recipe table grouped by band. */
+:root {
+  --bg: #f4f1ec;
+  --surface: #ffffff;
+  --ink: #23201e;
+  --muted: #6b645e;
+  --line: #ddd6cd;
+  --accent: #a3201b;
+  --band: #ece6dd;
+  --t1: #3f7d4e; --t1-bg: #e4efe6;
+  --t2: #2f6fa8; --t2-bg: #e1ecf7;
+  --t3: #7a4fa3; --t3-bg: #ece3f5;
+  --t4: #a85a14; --t4-bg: #f8e8d5;
+  --on-tier: #ffffff;
+  --q-uncommon: #17761f; --q-rare: #0b5cc2; --q-epic: #8a2fc9;
+  --font-display: "Cinzel", Georgia, serif;
+  --font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17151a;
+    --surface: #211e25;
+    --ink: #ece7e1;
+    --muted: #a39b94;
+    --line: #38333c;
+    --accent: #e0554d;
+    --band: #2b2730;
+    --t1: #6fbf85; --t1-bg: #1f3326;
+    --t2: #6aaee6; --t2-bg: #1c2f43;
+    --t3: #b48ae0; --t3-bg: #2e2340;
+    --t4: #e6a15a; --t4-bg: #3d2a17;
+    --on-tier: #14110f;
+    --q-uncommon: #3fd451; --q-rare: #4a9eff; --q-epic: #c27bff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17151a;
+  --surface: #211e25;
+  --ink: #ece7e1;
+  --muted: #a39b94;
+  --line: #38333c;
+  --accent: #e0554d;
+  --band: #2b2730;
+    --t1: #6fbf85; --t1-bg: #1f3326;
+    --t2: #6aaee6; --t2-bg: #1c2f43;
+    --t3: #b48ae0; --t3-bg: #2e2340;
+    --t4: #e6a15a; --t4-bg: #3d2a17;
+    --on-tier: #14110f;
+    --q-uncommon: #3fd451; --q-rare: #4a9eff; --q-epic: #c27bff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+main { max-width: 1100px; margin: 0 auto; padding: 32px 16px 56px; }
+.site { background: var(--surface); border-bottom: 1px solid var(--line); }
+.site nav { max-width: 1100px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.site .brand { font-family: var(--font-display); font-weight: 700; margin-right: 8px; }
+.site a { color: var(--muted); text-decoration: none; padding: 2px 0; border-bottom: 2px solid transparent; }
+.site a:hover { color: var(--ink); }
+.site a[aria-current="page"] { color: var(--accent); font-weight: 600; border-bottom-color: var(--accent); }
+.site a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 4vw, 2.3rem);
+  margin: 0 0 8px;
+  text-wrap: balance;
+}
+h2 { font-family: var(--font-display); font-size: 1.25rem; margin: 32px 0 12px; }
+.intro { color: var(--muted); max-width: 65ch; margin: 0 0 20px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.card h3 { margin: 0 0 6px; font-size: 1rem; }
+.card h3 span { color: var(--muted); font-weight: 400; margin-left: 6px; font-variant-numeric: tabular-nums; }
+.card ul { margin: 0; padding-left: 18px; }
+.card li { font-variant-numeric: tabular-nums; }
+.wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; min-width: 900px; }
+th, td { text-align: left; padding: 10px 14px; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--surface); }
+tr:last-child td { border-bottom: 0; }
+.t1 { --tier: var(--t1); --tier-bg: var(--t1-bg); }
+.t2 { --tier: var(--t2); --tier-bg: var(--t2-bg); }
+.t3 { --tier: var(--t3); --tier-bg: var(--t3-bg); }
+.t4 { --tier: var(--t4); --tier-bg: var(--t4-bg); }
+tr.row td { background: var(--tier-bg); }
+tr.row td:first-child { border-left: 4px solid var(--tier); }
+tr.train td { background: var(--tier); color: var(--on-tier); font-family: var(--font-display); font-weight: 700; padding: 10px 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.chip { background: var(--tier-bg); border-left: 4px solid var(--tier); border-radius: 4px; padding: 2px 10px; font-size: 0.9rem; }
+td.skill, td.crafts { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+td.recipe { font-weight: 600; }
+td.crafts { text-align: center; }
+th:nth-child(3) { text-align: center; }
+td.crafts small { display: block; font-weight: 400; color: var(--muted); }
+td.recipe small { display: block; font-weight: 400; color: var(--muted); }
+td ul { margin: 0; padding-left: 18px; }
+.small { color: var(--muted); font-size: 0.9rem; }
+.wrap td a { color: inherit; text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 2px; }
+.wrap td a.q-uncommon { color: var(--q-uncommon); font-weight: 600; }
+.wrap td a.q-rare { color: var(--q-rare); font-weight: 600; }
+.wrap td a.q-epic { color: var(--q-epic); font-weight: 600; }
+.wrap td a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+.wrap td a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.note { color: var(--muted); font-size: 0.9rem; margin-top: 16px; max-width: 75ch; }
+.note + .note { margin-top: 8px; }
+.gaptable { min-width: 760px; }
+.pick { font-weight: 600; color: var(--q-uncommon); }
+.no { font-weight: 600; color: var(--accent); }
+tr.gap td { background: var(--band); font-family: var(--font-display); font-weight: 700; }
+tr.gap td a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header class="site">
+  <nav aria-label="Site">
+    <span class="brand">WoW Forever Guides</span>
+    <a href="main.html">Home</a>
+    <a href="HordeLevelingZones.html">Horde Leveling Zones</a>
+    <a href="EngineeringLeveling.html">Pragmatic Hunter Engineering Leveling</a>
+    <a href="TailoringLeveling.html" aria-current="page">Horde Tailoring 1-300</a>
+    <a href="ArtisanTrainers.html">Horde Artisan Trainers</a>
+    <a href="HunterFastPets.html">Hunter Fast Pets</a>
+    <a href="WeaponTrainers.html">Horde Weapon Trainers</a>
+  </nav>
+</header>
+<main>
+  <h1>Horde Tailoring 1-300 Without Exotic Materials</h1>
+  <p class="intro">Only cloth, thread and dye from the Tailoring Supply vendor, and leather from skinning (or bars from mining). No Mooncloth, no Felcloth, no Star Rubies, no Elemental drops. Where the usual guides need something exotic, the table shows a gap with a list of other ways across it.</p>
+  <div class="legend">
+    <span class="chip t1">Apprentice 1-75</span>
+    <span class="chip t2">Journeyman 75-150</span>
+    <span class="chip t3">Expert 150-225</span>
+    <span class="chip t4">Artisan 225-300</span>
+  </div>
+  <div class="wrap">
+    <table>
+      <thead><tr><th>Skill</th><th>Recipe</th><th>Crafts</th><th>Materials (total for the range)</th><th>Learned from</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p class="note">Bolts: make each kind from the moment it is available until it turns grey, even when the next row has already started. Bolt rows show no fixed end because I could not confirm when each one turns grey, so watch the color in game. The recipe rows after a bolt use those bolts, and any bolts left over go into later recipes. Rows marked ~ are estimates: the route for that range comes from a different guide than the rows around it, so check the recipe color in game and move on when it turns green.</p>
+  <p class="note">Cloth for the whole route up to skill 260, rough totals: 98 Linen Cloth, 250 Wool Cloth, 760 Silk Cloth, 295 Mageweave Cloth, 770 Runecloth. Skill 260 to 300 depends on the option you pick below.</p>
+
+  <h2>Gaps and your options</h2>
+  <p class="intro">These are the places where the common routes use something outside the rule. Each has a pick (used in the table above) and the alternatives.</p>
+
+  <h3>Gap A: skill 132 to 140</h3>
+  <div class="wrap"><table class="gaptable">
+    <thead><tr><th>Option</th><th>Needs</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td class="recipe">Small Silk Pack (8 or so crafts)</td><td>Bolt of Silk Cloth, Heavy Leather (skinning), Fine Thread. Trainer.</td><td class="pick">Used above</td></tr>
+      <tr><td class="recipe">Lesser Wizard's Robe (8 crafts)</td><td>16 Bolt of Silk Cloth, 16 Fine Thread, 16 Spider's Silk. Trainer.</td><td>Spider's Silk is a spider drop. Fine if you have it or it is cheap on the Auction House.</td></tr>
+      <tr><td class="recipe">Azure Silk Hood, longer</td><td>Bolt of Silk Cloth, Blue Dye, Fine Thread.</td><td>Works but it turns green early, so you waste cloth.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Gap B: skill 149 to 171</h3>
+  <div class="wrap"><table class="gaptable">
+    <thead><tr><th>Option</th><th>Needs</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td class="recipe">Crimson Silk Vest (~22 crafts)</td><td>4 Bolt of Silk Cloth, 2 Red Dye, 2 Fine Thread per craft. Expert trainer.</td><td class="pick">Used above</td></tr>
+      <tr><td class="recipe">Earthen Vest (11 crafts) then Robe of Power (10 crafts)</td><td>Elemental Earth, then Elemental Earth, Water, Fire and Air.</td><td class="no">Skipped. Elementals are drops.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Gap C: skill 260 to 300</h3>
+  <p class="note">This is the hard one. Every fast route past 260 wants Ironweb Spider Silk, Essences or Star Rubies. Pick one.</p>
+  <div class="wrap"><table class="gaptable">
+    <thead><tr><th>Option</th><th>Needs</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td class="recipe">C1. Keep crafting Runecloth Gloves, Belt and Bag</td><td>Only Bolt of Runecloth, Rune Thread and Rugged Leather. One community guide runs Belt 260-275, Bag 275-280, Gloves 280-300 (about 1,400 more Runecloth). I could not confirm those ranges or where the Bag pattern comes from.</td><td class="pick">Best fit for your rule. Slower and uses a lot of Runecloth. Swap recipe when it turns green.</td></tr>
+      <tr><td class="recipe">C2. Runecloth Cuffs 260-280, then Shoulders 280-300</td><td>Cuffs: 125 Bolt of Runecloth, 25 Ironweb Spider Silk, 25 Rune Thread. Pattern from Pexmit (Mount Hyjal) or the quest Threading a Solution. Shoulders: 406 Bolt of Runecloth, 116 Ironweb Spider Silk, 232 Rugged Leather, 58 Rune Thread. Pattern is a world drop or Auction House.</td><td>Ironweb Spider Silk drops from spiders in the Eastern Plaguelands. Cheap and common, but still a drop. The Shoulders pattern is the hard part.</td></tr>
+      <tr><td class="recipe">C3. Runecloth Cloak 234-250 and Boots 250-260</td><td>Ironweb Spider Silk, Rune Thread, Rugged Leather. Patterns from Darnall.</td><td>Same Ironweb Spider Silk issue as C2, but the patterns are on a vendor.</td></tr>
+      <tr><td class="recipe">C4. Cenarion Circle: Venomspew Gloves 285, Cord 292, Footpads 299</td><td>Small Brilliant Shard (enchanter), Essence of Air, Rune Thread, Bolt of Runecloth. Patterns from Mishta in Silithus at Friendly and Honored. One guide says you also need a Loom.</td><td>Only good for the last 15 points. Needs reputation and an enchanter.</td></tr>
+      <tr><td class="recipe">C5. Brightcloth Cloak (240-250 alternative)</td><td>4 Bolt of Runecloth, 2 Gold Bar (mining), 1 Rune Thread. Pattern is a drop.</td><td>Fits your rule if you find the pattern.</td></tr>
+      <tr><td class="recipe">C6. Wizardweave Turban 280-300</td><td>58 Star Ruby, 232 Dream Dust, 348 Bolt of Runecloth.</td><td class="no">Skipped. Exotic and the pattern is rare.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Horde trainers</h2>
+  <div class="grid">
+    <div class="card"><h3>Journeyman</h3>Learn at skill 50 and character level 10. Any Horde tailoring trainer, for example in Orgrimmar or Undercity.</div>
+    <div class="card"><h3>Expert</h3>Josef Gregorian, Undercity. Skill 125, character level 20.</div>
+    <div class="card"><h3>Artisan</h3>Daryl Stack, Tarren Mill (Hillsbrad Foothills 63.5, 20.8). Skill 200, character level 35.</div>
+  </div>
+  <p class="note">Sources: Wowhead's WoW Forever tailoring guide for skill 1-132, 140-149, 171-185 onward, and WoW-Professions' Forever guide for the Small Silk Pack, Crimson Silk and Black Mageweave steps. The Runecloth Gloves pattern is sold by Qia in Winterspring. Item links go to a Wowhead WoW Forever search.</p>
+</main>
+
+<script>
+// [skill, recipe, crafts, materials, learned from]
+var ROWS = [
+  ["1 to grey", "Bolt of Linen Cloth", "until grey<small>(per bolt)</small>", ["2 Linen Cloth"], "Known. Start at 1 and keep going until it turns grey."],
+  ["43-45", "Brown Linen Vest", "2", ["2 Bolt of Linen Cloth", "2 Coarse Thread"], "Trainer"],
+  ["45-70", "Linen Belt", "33", ["33 Bolt of Linen Cloth", "33 Coarse Thread"], "Trainer"],
+  ["70-75", "Reinforced Linen Cape", "7", ["14 Bolt of Linen Cloth", "21 Coarse Thread"], "Trainer"],
+  ["75 to grey", "Bolt of Woolen Cloth", "until grey<small>(per bolt)</small>", ["3 Wool Cloth"], "Trainer. Start the moment you learn it."],
+  ["81-100", "Woolen Cape", "27", ["27 Bolt of Woolen Cloth", "27 Fine Thread"], "Trainer"],
+  ["100 to grey", "Bolt of Silk Cloth", "until grey<small>(per bolt)</small>", ["4 Silk Cloth"], "Trainer. Start the moment you learn it."],
+  ["110-125", "Double-stitched Woolen Shoulders", "19", ["57 Bolt of Woolen Cloth", "38 Fine Thread"], "Trainer"],
+  ["125-132", "Azure Silk Hood", "7", ["14 Bolt of Silk Cloth", "14 Blue Dye", "7 Fine Thread"], "Trainer"],
+  ["GAP", "Gap A: 132-140. See options below.", "", [], ""],
+  ["132-140", "Small Silk Pack", "~8", ["24 Bolt of Silk Cloth", "16 Heavy Leather", "24 Fine Thread"], "Trainer"],
+  ["140 to grey", "Bolt of Mageweave", "until grey<small>(per bolt)</small>", ["5 Mageweave Cloth"], "Trainer. Start the moment you learn it."],
+  ["GAP", "Gap B: 149-171. See options below.", "", [], ""],
+  ["149-171", "Crimson Silk Vest", "~22", ["88 Bolt of Silk Cloth", "44 Red Dye", "44 Fine Thread"], "Expert trainer"],
+  ["171-185", "Crimson Silk Pantaloons", "16", ["64 Bolt of Silk Cloth", "32 Red Dye", "32 Silken Thread"], "Expert trainer"],
+  ["185-200", "Black Mageweave Leggings", "22", ["44 Bolt of Mageweave", "66 Silken Thread"], "Expert trainer"],
+  ["200-205", "Black Mageweave Shoulders", "5", ["15 Bolt of Mageweave", "10 Heavy Silken Thread"], "Artisan trainer"],
+  ["205 to grey", "Bolt of Runecloth", "until grey<small>(per bolt)</small>", ["5 Runecloth"], "Artisan trainer. Start the moment you learn it."],
+  ["214-240", "Runecloth Belt", "~26", ["78 Bolt of Runecloth", "26 Rune Thread"], "Artisan trainer"],
+  ["240-260", "Runecloth Gloves", "~19", ["76 Bolt of Runecloth", "76 Rugged Leather", "19 Rune Thread"], "Pattern from Qia, Winterspring"],
+  ["GAP", "Gap C: 260-300. See options below.", "", [], ""]
+];
+var WH = "https://www.wowhead.com/forever/search?q=";
+function link(name) {
+  return '<a href="' + WH + encodeURIComponent(name).replace(/%20/g, "+") + '" target="_blank" rel="noopener">' + name + '</a>';
+}
+function item(t) {
+  var m = t.match(/^(\d+ )?(.*)$/);
+  return (m[1] || "") + link(m[2]);
+}
+var TIERS = [{ cls: "t1", from: 1 }, { cls: "t2", from: 75 }, { cls: "t3", from: 150 }, { cls: "t4", from: 225 }];
+function tier(n) { var c = "t1"; TIERS.forEach(function (x) { if (n >= x.from) c = x.cls; }); return c; }
+var TRAIN = [
+  { from: 1, cls: "t1", text: "Apprentice: you start with it" },
+  { from: 50, cls: "t2", text: "Journeyman: train at skill 50 and character level 10" },
+  { from: 125, cls: "t3", text: "Expert: train at skill 125 and character level 20" },
+  { from: 200, cls: "t4", text: "Artisan: train at skill 200 and character level 35" }
+];
+var html = "", next = 0, last = 1;
+ROWS.forEach(function (r) {
+  if (r[0] === "GAP") {
+    html += '<tr class="gap"><td colspan="5">' + r[1] + '</td></tr>';
+    return;
+  }
+  var n = parseInt(r[0], 10);
+  last = n;
+  while (next < TRAIN.length && n >= TRAIN[next].from) {
+    html += '<tr class="train ' + TRAIN[next].cls + '"><td colspan="5">' + TRAIN[next].text + '</td></tr>';
+    next++;
+  }
+  html += '<tr class="row ' + tier(n) + '"><td class="skill">' + r[0] + '</td><td class="recipe">' + link(r[1]) +
+    '</td><td class="crafts">' + r[2] + '</td><td><ul>' + r[3].map(function (i) { return '<li>' + item(i) + '</li>'; }).join("") +
+    '</ul></td><td class="small">' + r[4] + '</td></tr>';
+});
+document.getElementById("rows").innerHTML = html;
+</script>
+</body>
+</html>
