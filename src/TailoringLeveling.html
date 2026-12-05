@@ -23,6 +23,7 @@
   --t4: #a85a14; --t4-bg: #f8e8d5;
   --on-tier: #ffffff;
   --q-uncommon: #17761f; --q-rare: #0b5cc2; --q-epic: #8a2fc9;
+  --c-o: #b8500a; --c-y: #8a6d00; --c-g: #2a7a30; --c-gr: #6b645e;
   --font-display: "Cinzel", Georgia, serif;
   --font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -41,6 +42,7 @@
     --t4: #e6a15a; --t4-bg: #3d2a17;
     --on-tier: #14110f;
     --q-uncommon: #3fd451; --q-rare: #4a9eff; --q-epic: #c27bff;
+    --c-o: #ff9a3c; --c-y: #f2d03b; --c-g: #5fd068; --c-gr: #a39b94;
     color-scheme: dark;
   }
 }
@@ -58,6 +60,7 @@
     --t4: #e6a15a; --t4-bg: #3d2a17;
     --on-tier: #14110f;
     --q-uncommon: #3fd451; --q-rare: #4a9eff; --q-epic: #c27bff;
+    --c-o: #ff9a3c; --c-y: #f2d03b; --c-g: #5fd068; --c-gr: #a39b94;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -122,6 +125,12 @@ td ul { margin: 0; padding-left: 18px; }
 .note { color: var(--muted); font-size: 0.9rem; margin-top: 16px; max-width: 75ch; }
 .note + .note { margin-top: 8px; }
 .gaptable { min-width: 760px; }
+details { margin: 0 0 12px; }
+summary { cursor: pointer; padding: 6px 0; }
+.sk-o { color: var(--c-o); font-weight: 700; }
+.sk-y { color: var(--c-y); font-weight: 700; }
+.sk-g { color: var(--c-g); font-weight: 700; }
+.sk-gr { color: var(--c-gr); font-weight: 700; }
 .pick { font-weight: 600; color: var(--q-uncommon); }
 .no { font-weight: 600; color: var(--accent); }
 tr.gap td { background: var(--band); font-family: var(--font-display); font-weight: 700; }
@@ -132,7 +141,7 @@ tr.gap td a { color: var(--accent); }
 <header class="site" id="site-nav"></header>
 <main>
   <h1>Horde Tailoring 1-300 Without Exotic Materials</h1>
-  <p class="intro">Only cloth, thread and dye from the Tailoring Supply vendor, and leather from skinning (or bars from mining). No Mooncloth, no Felcloth, no Star Rubies, no Elemental drops. Where the usual guides need something exotic, the table shows a gap with a list of other ways across it.</p>
+  <p class="intro">Only cloth, thread and dye from the Tailoring Supply vendor, and leather from skinning (or bars from mining). No Mooncloth, no Felcloth, no Star Rubies, no Elemental drops. The order comes from each recipe's own skill colors on foreverwow.com (orange, yellow, green, grey), not from another guide: take the cheapest recipe that is still orange, and switch before the next one turns green.</p>
   <div class="legend">
     <span class="chip t1">Apprentice 1-75</span>
     <span class="chip t2">Journeyman 75-150</span>
@@ -141,48 +150,108 @@ tr.gap td a { color: var(--accent); }
   </div>
   <div class="wrap">
     <table>
-      <thead><tr><th>Skill</th><th>Recipe</th><th>Crafts</th><th>Materials (total for the range)</th><th>Learned from</th></tr></thead>
+      <thead><tr><th>Skill</th><th>Recipe</th><th>Crafts</th><th>Materials (total for the range)</th><th>Learned from</th><th>Orange / yellow / green / grey</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
-  <p class="note">Bolts: make each kind from the moment it is available until it turns grey, even when the next row has already started. Bolt rows show no fixed end because I could not confirm when each one turns grey, so watch the color in game. The recipe rows after a bolt use those bolts, and any bolts left over go into later recipes. Rows marked ~ are estimates: the route for that range comes from a different guide than the rows around it, so check the recipe color in game and move on when it turns green.</p>
-  <p class="note">Cloth for the whole route up to skill 260, rough totals: 98 Linen Cloth, 250 Wool Cloth, 760 Silk Cloth, 295 Mageweave Cloth, 770 Runecloth. Skill 260 to 300 depends on the option you pick below.</p>
+  <p class="note">Skill colors: <span class="sk-o">orange</span> always raises skill, <span class="sk-y">yellow</span> usually, <span class="sk-g">green</span> sometimes, <span class="sk-gr">grey</span> never. The last column shows the four numbers in that order.</p>
+  <p class="note">How to read it: skill-ups are guaranteed while a recipe is orange, likely while yellow, rare while green and impossible when grey. Counts marked ~ assume yellow gives a skill-up about three crafts in four. "About 55" means the site estimates the level you can learn it at.</p>
+  <p class="note">Bolts: make each kind from the moment it is available until it turns grey. The bolt rows show that range, and every other recipe row uses those bolts. A bolt craft that raises skill is skill you did not have to pay thread for.</p>
+  <p class="note">Rough cloth to skill 240: 110 Linen Cloth, 180 Wool Cloth, 660 Silk Cloth, 450 Mageweave Cloth, 550 Runecloth. Thread: 51 Coarse, 126 Fine, 115 Silken, 35 Rune. Dye: 34 Blue, 40 Red, 34 Bleach.</p>
+  <p class="note">Only 111 of the 414 tailoring recipes are recorded on foreverwow.com so far (beta data from 9 Oct 2026), and only 16 of them are Expert or Artisan. Pantaloons and the Shadoweave line are not recorded, for example. Skill 170 to 240 is built from what exists. Skill 240 to 300 has too little recorded data to commit to a route, so it is a list of choices.</p>
 
-  <h2>Gaps and your options</h2>
-  <p class="intro">These are the places where the common routes use something outside the rule. Each has a pick (used in the table above) and the alternatives.</p>
-
-  <h3>Gap A: skill 132 to 140</h3>
+  <h2>Bags</h2>
+  <p class="intro">Bags worth making along the way, with the recipe colors (orange / yellow / green / grey). Slots come from older wiki pages and I haven't checked them in Forever.</p>
   <div class="wrap"><table class="gaptable">
-    <thead><tr><th>Option</th><th>Needs</th><th>Verdict</th></tr></thead>
+    <thead><tr><th>Bag</th><th>Skill</th><th>Slots</th><th>Materials per craft</th><th>Pattern from</th></tr></thead>
     <tbody>
-      <tr><td class="recipe">Small Silk Pack (8 or so crafts)</td><td>Bolt of Silk Cloth, Heavy Leather (skinning), Fine Thread. Trainer.</td><td class="pick">Used above</td></tr>
-      <tr><td class="recipe">Lesser Wizard's Robe (8 crafts)</td><td>16 Bolt of Silk Cloth, 16 Fine Thread, 16 Spider's Silk. Trainer.</td><td>Spider's Silk is a spider drop. Fine if you have it or it is cheap on the Auction House.</td></tr>
-      <tr><td class="recipe">Azure Silk Hood, longer</td><td>Bolt of Silk Cloth, Blue Dye, Fine Thread.</td><td>Works but it turns green early, so you waste cloth.</td></tr>
+      <tr><td class="recipe" data-link>Linen Bag</td><td class="skill">5 / 30 / 47 / 65</td><td>6</td><td>3 Bolt of Linen Cloth, 3 Coarse Thread</td><td>Trainer, 1 silver</td></tr>
+      <tr><td class="recipe" data-link>Red Linen Bag</td><td class="skill">50 / 75 / 92 / 110</td><td>8</td><td>4 Bolt of Linen Cloth, 1 Fine Thread, 1 Red Dye</td><td>Trainer (foreverwow.com lists it as a drop, so check)</td></tr>
+      <tr><td class="recipe" data-link>Woolen Bag</td><td class="skill">about 50 / 75 / 92 / 110</td><td>8</td><td>3 Bolt of Woolen Cloth, 1 Fine Thread</td><td>Trainer, 2 silver</td></tr>
+      <tr><td class="recipe" data-link>Small Silk Pack</td><td class="skill">Not recorded</td><td>10</td><td>3 Bolt of Silk Cloth, 2 Heavy Leather, 3 Fine Thread</td><td>Trainer</td></tr>
+      <tr><td class="recipe" data-link>Mageweave Bag</td><td class="skill">about 190 / 205 / 220 / 235</td><td>Not checked</td><td>4 Bolt of Mageweave, 2 Silken Thread</td><td>Expert trainer, 50 silver. In the route at 200.</td></tr>
+      <tr><td class="recipe" data-link>Red Mageweave Bag</td><td class="skill">195 to 200 starts it. The other colors are not recorded.</td><td>14</td><td>5 Bolt of Mageweave, 2 Red Dye, 2 Heavy Silken Thread</td><td>Artisan trainer: Daryl Stack, Tarren Mill. Listed at 195, but players report trainers won't teach it before skill 200 and character level 35.</td></tr>
+      <tr><td class="recipe" data-link>Runecloth Bag</td><td class="skill">215 starts it. The rest is not recorded.</td><td>14</td><td>5 Bolt of Runecloth, 2 Rugged Leather, 1 Rune Thread</td><td>Vendor. Qia, Winterspring, 1 gold 20 silver.</td></tr>
     </tbody>
   </table></div>
 
-  <h3>Gap B: skill 149 to 171</h3>
+  <h2>Reagent bags</h2>
+  <p class="intro">New in Forever (patch 1.60.1). These hold reagents only. Slots, materials and skill colors come from each bag's wiki page. Linen Reagent Bag matches foreverwow.com.</p>
   <div class="wrap"><table class="gaptable">
-    <thead><tr><th>Option</th><th>Needs</th><th>Verdict</th></tr></thead>
+    <thead><tr><th>Bag</th><th>Skill</th><th>Slots</th><th>Materials per craft</th><th>Pattern from</th></tr></thead>
     <tbody>
-      <tr><td class="recipe">Crimson Silk Vest (~22 crafts)</td><td>4 Bolt of Silk Cloth, 2 Red Dye, 2 Fine Thread per craft. Expert trainer.</td><td class="pick">Used above</td></tr>
-      <tr><td class="recipe">Earthen Vest (11 crafts) then Robe of Power (10 crafts)</td><td>Elemental Earth, then Elemental Earth, Water, Fire and Air.</td><td class="no">Skipped. Elementals are drops.</td></tr>
+      <tr><td class="recipe" data-link>Linen Reagent Bag</td><td class="skill">5 / 30 / 47 / 65</td><td>6</td><td>6 Bolt of Linen Cloth, 6 Coarse Thread</td><td>Vendor. Name and location not known.</td></tr>
+      <tr><td class="recipe" data-link>Woolen Reagent Bag</td><td class="skill">70 / 75 / 92 / 110</td><td>8</td><td>3 Bolt of Woolen Cloth, 1 Fine Thread, 1 Cerulean Dye</td><td>Vendor. Name and location not known.</td></tr>
+      <tr><td class="recipe" data-link>Silk Reagent Bag</td><td class="skill">125 / 135 / 137 / 140</td><td>10</td><td>3 Bolt of Silk Cloth, 2 Heavy Leather, 3 Fine Thread, 3 Cerulean Dye</td><td>Quest. Quest name, giver and faction not known.</td></tr>
+      <tr><td class="recipe" data-link>Mageweave Reagent Bag</td><td class="skill">190 / 205 / 210 / 215</td><td>12</td><td>4 Bolt of Mageweave, 2 Heavy Silken Thread, 1 Magenta Dye, 1 Cerulean Dye</td><td>Vendor per the pattern list, but not confirmed</td></tr>
+      <tr><td class="recipe" data-link>Runecloth Reagent Bag</td><td class="skill">215 / 230 / 245 / 260</td><td>14</td><td>5 Bolt of Runecloth, 2 Rugged Leather, 1 Rune Thread, 1 Viridian Dye</td><td>Vendor per the pattern list, but not confirmed</td></tr>
+      <tr><td class="recipe" data-link>Mooncloth Reagent Bag</td><td class="skill">255 / 270 / 285 / 300</td><td>18</td><td>4 Bolt of Runecloth, 1 Mooncloth, 1 Rune Thread, 10 Viridian Dye, 1 Magenta Dye, 1 Cerulean Dye</td><td>Vendor per the pattern list. Needs Mooncloth, so it breaks your rule.</td></tr>
     </tbody>
   </table></div>
 
-  <h3>Gap C: skill 260 to 300</h3>
-  <p class="note">This is the hard one. Every fast route past 260 wants Ironweb Spider Silk, Essences or Star Rubies. Pick one.</p>
+  <h2>Choices behind the route</h2>
+  <p class="intro">Where more than one recipe was a real candidate, with the one I picked and why. Skill is shown as orange / yellow / green / grey.</p>
+
+  <h3>Skill 1 to 100</h3>
   <div class="wrap"><table class="gaptable">
-    <thead><tr><th>Option</th><th>Needs</th><th>Verdict</th></tr></thead>
+    <thead><tr><th>Recipe</th><th>Skill</th><th>Materials</th><th>Verdict</th></tr></thead>
     <tbody>
-      <tr><td class="recipe">C1. Keep crafting Runecloth Gloves, Belt and Bag</td><td>Only Bolt of Runecloth, Rune Thread and Rugged Leather. One community guide runs Belt 260-275, Bag 275-280, Gloves 280-300 (about 1,400 more Runecloth). I could not confirm those ranges or where the Bag pattern comes from.</td><td class="pick">Best fit for your rule. Slower and uses a lot of Runecloth. Swap recipe when it turns green.</td></tr>
-      <tr><td class="recipe">C2. Runecloth Cuffs 260-280, then Shoulders 280-300</td><td>Cuffs: 125 Bolt of Runecloth, 25 Ironweb Spider Silk, 25 Rune Thread. Pattern from Pexmit (Mount Hyjal) or the quest Threading a Solution. Shoulders: 406 Bolt of Runecloth, 116 Ironweb Spider Silk, 232 Rugged Leather, 58 Rune Thread. Pattern is a world drop or Auction House.</td><td>Ironweb Spider Silk drops from spiders in the Eastern Plaguelands. Cheap and common, but still a drop. The Shoulders pattern is the hard part.</td></tr>
-      <tr><td class="recipe">C3. Runecloth Cloak 234-250 and Boots 250-260</td><td>Ironweb Spider Silk, Rune Thread, Rugged Leather. Patterns from Darnall.</td><td>Same Ironweb Spider Silk issue as C2, but the patterns are on a vendor.</td></tr>
-      <tr><td class="recipe">C4. Cenarion Circle: Venomspew Gloves 285, Cord 292, Footpads 299</td><td>Small Brilliant Shard (enchanter), Essence of Air, Rune Thread, Bolt of Runecloth. Patterns from Mishta in Silithus at Friendly and Honored. One guide says you also need a Loom.</td><td>Only good for the last 15 points. Needs reputation and an enchanter.</td></tr>
-      <tr><td class="recipe">C5. Brightcloth Cloak (240-250 alternative)</td><td>4 Bolt of Runecloth, 2 Gold Bar (mining), 1 Rune Thread. Pattern is a drop.</td><td>Fits your rule if you find the pattern.</td></tr>
-      <tr><td class="recipe">C6. Wizardweave Turban 280-300</td><td>58 Star Ruby, 232 Dream Dust, 348 Bolt of Runecloth.</td><td class="no">Skipped. Exotic and the pattern is rare.</td></tr>
+      <tr><td class="recipe">Simple Linen Pants, then Linen Belt</td><td>6 / 40 / 50 / 60, then 15 / 50 / 67 / 85</td><td>1 Bolt of Linen Cloth and 1 Coarse Thread each</td><td class="pick">Used. Same cost per craft as the others, and the Belt stays orange until 49.</td></tr>
+      <tr><td class="recipe">Brown Linen Vest</td><td>10 / 45 / 57 / 70</td><td>1 Bolt of Linen Cloth, 1 Coarse Thread</td><td>The Belt does the same job and stays orange longer.</td></tr>
+      <tr><td class="recipe">Reinforced Linen Cape</td><td>about 35 / 60 / 77 / 95</td><td>2 Bolt of Linen Cloth, 3 Coarse Thread</td><td>Twice the cloth and three times the thread of a Belt.</td></tr>
+      <tr><td class="recipe">Woolen Cape</td><td>about 55 / 80 / 97 / 115</td><td>1 Bolt of Woolen Cloth, 1 Fine Thread</td><td class="pick">Used from 55. One bolt per craft, and orange for 25 points.</td></tr>
+      <tr><td class="recipe">Woolen Bag</td><td>about 50 / 75 / 92 / 110</td><td>3 Bolt of Woolen Cloth, 1 Fine Thread</td><td>Three times the cloth, but you get a bag. Make a few in place of Capes if you want slots.</td></tr>
+      <tr><td class="recipe">Heavy Woolen Gloves, Pearl-clasped Cloak, Woolen Boots</td><td>from 60 or 70</td><td>3 or 4 Bolt of Woolen Cloth, plus pearls or leather</td><td>More cloth for the same skill. Heavy Woolen Gloves only cover 97 to 99 until Silk bolts open.</td></tr>
     </tbody>
   </table></div>
+
+  <h3>Skill 135 to 170</h3>
+  <div class="wrap"><table class="gaptable">
+    <thead><tr><th>Recipe</th><th>Skill</th><th>Materials</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td class="recipe">Azure Silk Hood, then Formal White Shirt, then Crimson Silk Vest</td><td>120 / 130 / 135 / 140, then 135 / 145 / 150 / 155, then 150 / 170 / 180 / 190</td><td>2 to 4 Bolt of Silk Cloth plus dye, bleach and Fine Thread</td><td class="pick">Used.</td></tr>
+      <tr><td class="recipe">Earthen Vest</td><td>about 135 / 155 / 170 / 185</td><td>3 Bolt of Silk Cloth, 1 Elemental Earth, 2 Fine Thread</td><td class="no">Skipped. Elemental Earth is a drop.</td></tr>
+      <tr><td class="recipe">Crimson Silk Shoulders</td><td>The pattern list shows 155 and 190. Colors are not recorded.</td><td>5 Bolt of Silk Cloth, 2 Fire Oil (alchemy), 2 Red Dye, 2 Silken Thread</td><td>Use it if you find the pattern. It is a world drop.</td></tr>
+      <tr><td class="recipe">Crimson Silk Pantaloons</td><td>The pattern list shows trainer, 160. Colors are not recorded.</td><td>4 Bolt of Silk Cloth, 2 Red Dye, 2 Silken Thread (unconfirmed)</td><td>Worth checking at the trainer around 160 to 170. It could replace the Vest's yellow stretch.</td></tr>
+      <tr><td class="recipe">Black Mageweave Leggings</td><td>about 170 / 185 / 200 / 215</td><td>2 Bolt of Mageweave, 3 Silken Thread</td><td class="pick">Used from 170. Orange for 15 points, with half the bolts of a bag.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Skill 240 to 300</h3>
+  <p class="note">Runecloth Belt is green from 240 and grey at 255, so staying on it costs four crafts per point or worse. The recorded data stops here. Everything below is what I could confirm.</p>
+  <div class="wrap"><table class="gaptable">
+    <thead><tr><th>Recipe</th><th>Skill</th><th>Materials</th><th>Pattern from</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td class="recipe">Runecloth Boots</td><td>235 / 250 / 265 / 280</td><td>4 Bolt of Runecloth, 2 Ironweb Spider Silk, 4 Rugged Leather, 1 Rune Thread</td><td>Vendor, 2 gold. Darnall in Moonglade.</td><td>Covers 240 to about 270. Ironweb Spider Silk is a spider drop from the Eastern Plaguelands.</td></tr>
+      <tr><td class="recipe">Brightcloth Cloak</td><td>Not recorded</td><td>4 Bolt of Runecloth, 2 Gold Bar (mining), 1 Rune Thread</td><td>World drop</td><td>Fits your rule if you find the pattern.</td></tr>
+      <tr><td class="recipe">Runecloth Headband</td><td>Not recorded. The pattern list shows 250.</td><td>4 Bolt of Runecloth, 2 Ironweb Spider Silk, 1 Rune Thread</td><td>World drop</td><td>Same Ironweb Spider Silk issue.</td></tr>
+      <tr><td class="recipe">Runecloth Bag</td><td>215 starts it. The other colors are not recorded.</td><td>5 Bolt of Runecloth, 2 Rugged Leather, 1 Rune Thread (wiki)</td><td>Vendor. Qia, Winterspring.</td><td>Fits your rule. Check the colors at the vendor before buying.</td></tr>
+      <tr><td class="recipe">Cenarion Herb Bag, Satchel of Cenarius</td><td>230 and 255 start. The rest are not recorded.</td><td>Not recorded</td><td>Cenarion Circle vendor</td><td>Needs reputation.</td></tr>
+      <tr><td class="recipe">Wizardweave Turban, Runed Stygian Belt</td><td>Not recorded</td><td>Star Ruby, Dream Dust, Felcloth, Dark Rune</td><td>Drops</td><td class="no">Skipped. Exotic.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>World drop patterns</h2>
+  <p class="intro">Every pattern the WoW Forever pattern list marks as a drop, by rank. The list gives a skill level for each, but not the mob, zone or drop rate, and not the materials. NEW means the pattern is new in Forever. Check each one against the Auction House before you plan around it. Anything with Felcloth, Mooncloth, Scarlet Augur or Incandescent in the name breaks your no-exotic rule.</p>
+  <div id="drops"></div>
+
+  <h2>Faction and vendor patterns</h2>
+  <p class="intro">Patterns sold by reputation vendors. Check standings and prices in game. None of the new Forever patterns appeared on any reputation page, so their faction rules are unknown. Zandalar Tribe (Bloodvine) is left out because those vendors are gone.</p>
+  <div class="wrap"><table class="gaptable">
+    <thead><tr><th>Skill</th><th>Pattern</th><th>Faction and standing</th><th>Vendor</th></tr></thead>
+    <tbody>
+      <tr><td class="skill">255</td><td class="recipe" data-link>Wisdom of the Timbermaw</td><td>Timbermaw Hold, Honored</td><td>Meilosh, Timbermaw Hold, Felwood. Skill may be 290 on the faction page.</td></tr>
+      <tr><td class="skill">290</td><td class="recipe" data-link>Mantle of the Timbermaw</td><td>Timbermaw Hold, Revered</td><td>Meilosh</td></tr>
+      <tr><td class="skill">290</td><td class="recipe" data-link>Argent Boots</td><td>Argent Dawn, Honored</td><td>Argent Dawn quartermaster. Which of the three it is, I don't know.</td></tr>
+      <tr><td class="skill">300</td><td class="recipe" data-link>Argent Shoulders</td><td>Argent Dawn, Revered</td><td>Argent Dawn quartermaster</td></tr>
+      <tr><td class="skill">230</td><td class="recipe" data-link>Cenarion Herb Bag</td><td>Cenarion Circle, standing not known</td><td>Quartermaster Amurra Thistledew</td></tr>
+      <tr><td class="skill">255</td><td class="recipe" data-link>Satchel of Cenarius</td><td>Cenarion Circle, standing not known</td><td>Quartermaster Amurra Thistledew</td></tr>
+      <tr><td class="skill">285-295</td><td class="recipe" data-link>Venomspew Gloves, Cord and Footpads</td><td>Cenarion Circle (my earlier note: Friendly and Honored)</td><td>Mishta, Silithus. New in Forever.</td></tr>
+      <tr><td class="skill">300</td><td class="recipe" data-link>Sylvan Shoulders, Crown, Vest and Gaea's Embrace</td><td>Cenarion Circle, standing not known</td><td>Quartermaster Amurra Thistledew</td></tr>
+      <tr><td class="skill">300</td><td class="recipe" data-link>Flarecore Gloves, Mantle, Robe, Leggings</td><td>Thorium Brotherhood, Friendly to Revered</td><td>Lokhtos Darkbargainer, Blackrock Depths. Horde access not confirmed.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Several patterns here are above what a no-exotic route can use. Skill 285 to 300 is where Timbermaw, Argent Dawn and Cenarion patterns could fill in. None of the pages gave materials for them.</p>
 
   <h2>Horde trainers</h2>
   <div class="grid">
@@ -190,33 +259,28 @@ tr.gap td a { color: var(--accent); }
     <div class="card"><h3>Expert</h3>Josef Gregorian, Undercity. Skill 125, character level 20.</div>
     <div class="card"><h3>Artisan</h3>Daryl Stack, Tarren Mill (Hillsbrad Foothills 63.5, 20.8). Skill 200, character level 35.</div>
   </div>
-  <p class="note">Sources: Wowhead's WoW Forever tailoring guide for skill 1-132, 140-149, 171-185 onward, and WoW-Professions' Forever guide for the Small Silk Pack, Crimson Silk and Black Mageweave steps. The Runecloth Gloves pattern is sold by Qia in Winterspring. Item links go to a Wowhead WoW Forever search.</p>
+  <p class="note">Sources: recipe skill colors, materials and trainer prices come from foreverwow.com (beta client data, 9 Oct 2026). Pattern sources and ranks come from the Forever tailoring pattern list on the Warcraft wiki. Item links go to a Wowhead WoW Forever search. Orange / yellow / green / grey are the skill levels where a craft always, usually, rarely and never raises your skill.</p>
 </main>
 
 <script>
 // [skill, recipe, crafts, materials, learned from]
 var ROWS = [
-  ["1 to grey", "Bolt of Linen Cloth", "until grey<small>(per bolt)</small>", ["2 Linen Cloth"], "Known. Start at 1 and keep going until it turns grey."],
-  ["43-45", "Brown Linen Vest", "2", ["2 Bolt of Linen Cloth", "2 Coarse Thread"], "Trainer"],
-  ["45-70", "Linen Belt", "33", ["33 Bolt of Linen Cloth", "33 Coarse Thread"], "Trainer"],
-  ["70-75", "Reinforced Linen Cape", "7", ["14 Bolt of Linen Cloth", "21 Coarse Thread"], "Trainer"],
-  ["75 to grey", "Bolt of Woolen Cloth", "until grey<small>(per bolt)</small>", ["3 Wool Cloth"], "Trainer. Start the moment you learn it."],
-  ["81-100", "Woolen Cape", "27", ["27 Bolt of Woolen Cloth", "27 Fine Thread"], "Trainer"],
-  ["100 to grey", "Bolt of Silk Cloth", "until grey<small>(per bolt)</small>", ["4 Silk Cloth"], "Trainer. Start the moment you learn it."],
-  ["110-125", "Double-stitched Woolen Shoulders", "19", ["57 Bolt of Woolen Cloth", "38 Fine Thread"], "Trainer"],
-  ["125-132", "Azure Silk Hood", "7", ["14 Bolt of Silk Cloth", "14 Blue Dye", "7 Fine Thread"], "Trainer"],
-  ["GAP", "Gap A: 132-140. See options below.", "", [], ""],
-  ["132-140", "Small Silk Pack", "~8", ["24 Bolt of Silk Cloth", "16 Heavy Leather", "24 Fine Thread"], "Trainer"],
-  ["140 to grey", "Bolt of Mageweave", "until grey<small>(per bolt)</small>", ["5 Mageweave Cloth"], "Trainer. Start the moment you learn it."],
-  ["GAP", "Gap B: 149-171. See options below.", "", [], ""],
-  ["149-171", "Crimson Silk Vest", "~22", ["88 Bolt of Silk Cloth", "44 Red Dye", "44 Fine Thread"], "Expert trainer"],
-  ["171-185", "Crimson Silk Pantaloons", "16", ["64 Bolt of Silk Cloth", "32 Red Dye", "32 Silken Thread"], "Expert trainer"],
-  ["185-200", "Black Mageweave Leggings", "22", ["44 Bolt of Mageweave", "66 Silken Thread"], "Expert trainer"],
-  ["200-205", "Black Mageweave Shoulders", "5", ["15 Bolt of Mageweave", "10 Heavy Silken Thread"], "Artisan trainer"],
-  ["205 to grey", "Bolt of Runecloth", "until grey<small>(per bolt)</small>", ["5 Runecloth"], "Artisan trainer. Start the moment you learn it."],
-  ["214-240", "Runecloth Belt", "~26", ["78 Bolt of Runecloth", "26 Rune Thread"], "Artisan trainer"],
-  ["240-260", "Runecloth Gloves", "~19", ["76 Bolt of Runecloth", "76 Rugged Leather", "19 Rune Thread"], "Pattern from Qia, Winterspring"],
-  ["GAP", "Gap C: 260-300. See options below.", "", [], ""]
+  ["1-50", "Bolt of Linen Cloth", "until grey<small>(per bolt)</small>", ["2 Linen Cloth"], "Known. Start with it and keep making it until it turns grey.", "1 / 25 / 37 / 50"],
+  ["6-14", "Simple Linen Pants", "~9", ["9 Bolt of Linen Cloth", "9 Coarse Thread"], "Known", "6 / 40 / 50 / 60"],
+  ["15-54", "Linen Belt", "~42", ["42 Bolt of Linen Cloth", "42 Coarse Thread"], "Trainer, 50c, learn at 15", "15 / 50 / 67 / 85"],
+  ["55-85", "Bolt of Woolen Cloth", "until grey<small>(per bolt)</small>", ["3 Wool Cloth"], "Trainer, learn at about 55. Train Journeyman at skill 50 first.", "55 / 70 / 77 / 85"],
+  ["55-96", "Woolen Cape", "~48", ["48 Bolt of Woolen Cloth", "48 Fine Thread"], "Trainer, learn at about 55", "55 / 80 / 97 / 115"],
+  ["97-99", "Heavy Woolen Gloves", "~4", ["12 Bolt of Woolen Cloth", "4 Fine Thread"], "Trainer, learn at about 60", "60 / 85 / 102 / 120"],
+  ["100-120", "Bolt of Silk Cloth", "until grey<small>(per bolt)</small>", ["4 Silk Cloth"], "Trainer, learn at about 100", "100 / 110 / 115 / 120"],
+  ["120-134", "Azure Silk Hood", "~17", ["34 Bolt of Silk Cloth", "34 Blue Dye", "17 Fine Thread"], "Trainer, learn at about 120", "120 / 130 / 135 / 140"],
+  ["135-149", "Formal White Shirt", "~17", ["51 Bolt of Silk Cloth", "34 Bleach", "17 Fine Thread"], "Trainer, learn at about 135", "135 / 145 / 150 / 155"],
+  ["140-150", "Bolt of Mageweave", "until grey<small>(per bolt)</small>", ["5 Mageweave Cloth"], "Trainer, learn at about 140", "140 / 145 / 147 / 150"],
+  ["150-169", "Crimson Silk Vest", "~20", ["80 Bolt of Silk Cloth", "40 Red Dye", "40 Fine Thread"], "Expert trainer, learn at about 150", "150 / 170 / 180 / 190"],
+  ["170-199", "Black Mageweave Leggings", "~35", ["70 Bolt of Mageweave", "105 Silken Thread"], "Expert trainer, learn at about 170", "170 / 185 / 200 / 215"],
+  ["200-204", "Mageweave Bag", "~5", ["20 Bolt of Mageweave", "10 Silken Thread"], "Expert trainer, learn at about 190", "190 / 205 / 220 / 235"],
+  ["205-215", "Bolt of Runecloth", "until grey<small>(per bolt)</small>", ["5 Runecloth"], "Expert trainer, 1g, learn at about 205", "205 / 210 / 212 / 215"],
+  ["210-239", "Runecloth Belt", "~35", ["105 Bolt of Runecloth", "35 Rune Thread"], "Expert trainer, 1g, learn at about 210", "210 / 225 / 240 / 255"],
+  ["GAP", "Skill 240-300: see the choices below.", "", [], "", ""]
 ];
 var WH = "https://www.wowhead.com/forever/search?q=";
 function link(name) {
@@ -237,20 +301,52 @@ var TRAIN = [
 var html = "", next = 0, last = 1;
 ROWS.forEach(function (r) {
   if (r[0] === "GAP") {
-    html += '<tr class="gap"><td colspan="5">' + r[1] + '</td></tr>';
+    html += '<tr class="gap"><td colspan="6">' + r[1] + '</td></tr>';
     return;
   }
   var n = parseInt(r[0], 10);
   last = n;
   while (next < TRAIN.length && n >= TRAIN[next].from) {
-    html += '<tr class="train ' + TRAIN[next].cls + '"><td colspan="5">' + TRAIN[next].text + '</td></tr>';
+    html += '<tr class="train ' + TRAIN[next].cls + '"><td colspan="6">' + TRAIN[next].text + '</td></tr>';
     next++;
   }
   html += '<tr class="row ' + tier(n) + '"><td class="skill">' + r[0] + '</td><td class="recipe">' + link(r[1]) +
     '</td><td class="crafts">' + r[2] + '</td><td><ul>' + r[3].map(function (i) { return '<li>' + item(i) + '</li>'; }).join("") +
-    '</ul></td><td class="small">' + r[4] + '</td></tr>';
+    '</ul></td><td class="small">' + r[4] + '</td><td class="skill">' + r[5] + '</td></tr>';
 });
 document.getElementById("rows").innerHTML = html;
+document.querySelectorAll("td[data-link]").forEach(function (td) { td.innerHTML = link(td.textContent); });
+
+// Color the four skill numbers (orange / yellow / green / grey) wherever they appear as "a / b / c / d".
+document.querySelectorAll("td").forEach(function (td) {
+  if (td.querySelector("a")) return;
+  td.innerHTML = td.innerHTML.replace(/(\d+) \/ (\d+) \/ (\d+) \/ (\d+)/g, function (_, o, y, g, gr) {
+    return '<span class="sk-o" title="Orange: always raises skill">' + o + '</span> / <span class="sk-y" title="Yellow: usually raises skill">' + y + '</span> / <span class="sk-g" title="Green: sometimes raises skill">' + g + '</span> / <span class="sk-gr" title="Grey: never raises skill">' + gr + '</span>';
+  });
+});
+
+var DROPS = {
+ "Apprentice 1-75": "Red Linen Robe 25;Red Linen Vest 35;Colorful Kilt 70;Filigreed Flame Gown 75 N;Filigreed Pearly Gown 75 N;Filigreed Pristine Gown 75 N;Filigreed Shadow Gown 75 N;Filigreed Shining Gown 75 N;Filigreed Silky Gown 75 N;Red Woolen Boots 75;Green Woolen Bag 75",
+ "Journeyman 76-150": "Gray Woolen Robe 80;Heavy Woolen Cloak 80;Red Woolen Bag 90;Reinforced Woolen Shoulders 95;Stylish Blue Shirt 95;Stylish Green Shirt 95;Filigreed Flame Leggings 100 N;Filigreed Pearly Leggings 100 N;Filigreed Pristine Leggings 100 N;Filigreed Shadow Leggings 100 N;Filigreed Shining Leggings 100 N;Filigreed Silky Leggings 100 N;Phoenix Gloves 100;Phoenix Pants 100;Spider Silk Slippers 115;Hands of Darkness 120;Filigreed Flame Circlet 125 N;Filigreed Pearly Circlet 125 N;Filigreed Pristine Circlet 125 N;Filigreed Shadow Circlet 125 N;Filigreed Shining Circlet 125 N;Filigreed Silky Circlet 125 N;Robes of Arcana 125;Truefaith Gloves 125;Green Silk Armor 130;Shadow Hood 135;Spinning Wheel 140 N;Boots of the Enchanter 140;Green Silk Pack 140;Spider Belt 145;Rich Purple Silk Shirt 150;Black Silk Pack 150;Invoker's Cord 150;Invoker's Mantle 150",
+ "Expert 151-225": "Green Holiday Shirt 155;Azure Shoulders 155;Crimson Silk Shoulders 155;Earthen Silk Belt 160;Earthen Silk Cuffs 165 N;Star Belt 165;Earthen Silk Shoulders 170 N;Boots of the Enchanter 175;White Bandit Mask 180;Red Mageweave Pants 180;Red Mageweave Vest 180;Red Mageweave Gloves 190;Crimson Silk Shoulders 190;Red Mageweave Shoulders 195;Earthen Silk Belt 195;Red Mageweave Headband 200;Frostweave Robe 210;Frostweave Tunic 210;Cindercloth Vest 215;Frostweave Gloves 215;Runecloth Tunic 215;Ghostweave Belt 220;Brightcloth Gloves 225;Brightcloth Robe 225;Cindercloth Gloves 225;Ghostweave Gloves 225;Ghostweave Vest 225",
+ "Artisan 226-300": "Brightcloth Cloak 230;Cindercloth Cloak 230;Wizardweave Leggings 230;Cindercloth Pants 235;Frostweave Pants 235;Felcloth Boots 240;Runecloth Pants 240;Brightcloth Pants 245;Felcloth Hood 245;Ghostweave Pants 245;Robe of Winter Night 245;Mooncloth Leggings 245;Scarlet Augur's Cuffs 250;Scarlet Augur's Strap 250;Runecloth Headband 250;Big Bag of Enchantment 255;Mooncloth Bag 255;Wizardweave Robe 255;Scarlet Augur's Mitts 260;Scarlet Augur's Soles 260;Felcloth Robe 260;Runecloth Shoulders 260;Wizardweave Turban 260;Felcloth Shoulders 265;Scarlet Augur's Leggings 270;Mooncloth Vest 270;Cloak of Fire 275;Mooncloth Shoulders 275;Scarlet Augur's Hood 280;Scarlet Augur's Mantle 280;Scarlet Augur's Vestments 280;Cloak of Warding 280;Felcloth Gloves 280;Inferno Gloves 280;Mooncloth Circlet 280;Mooncloth Gloves 280;Runed Stygian Belt 285;Runed Stygian Boots 285;Runed Stygian Leggings 285;Incandescent Mooncloth Leggings 290;Belt of the Archmage 295;Gloves of Spell Mastery 295;Robe of the Archmage 295;Robe of the Void 295;Truefaith Vestments 295;Bottomless Bag 300;Core Felcloth Bag 300;Embroidered Belt of the Archmage 300;Flarecore Wraps 300;Incandescent Mooncloth Circlet 300;Incandescent Mooncloth Vest 300"
+};
+// Verified drop sources only. Everything else shows as not checked yet.
+var SRC = {
+  "Crimson Silk Shoulders": "World drop",
+  "Red Linen Robe": "World drop",
+  "Boots of the Enchanter": "World drop, level 26-40 mobs"
+};
+var dh = "";
+Object.keys(DROPS).forEach(function (rank) {
+  var rows = DROPS[rank].split(";").map(function (r) {
+    var m = r.match(/^(.*) (\d+)( N)?$/);
+    var exotic = /Felcloth|Mooncloth|Scarlet Augur|Incandescent/.test(m[1]);
+    return '<tr><td class="skill">' + m[2] + '</td><td class="recipe">' + link(m[1]) + '</td><td>' + (SRC[m[1]] || '<span class="small">Not checked yet</span>') + '</td><td>' + (m[3] ? "New in Forever" : "") + '</td><td>' + (exotic ? '<span class="no">Exotic materials</span>' : "") + '</td></tr>';
+  }).join("");
+  dh += '<details><summary><b>' + rank + '</b></summary><div class="wrap"><table class="gaptable"><thead><tr><th>Skill</th><th>Pattern</th><th>World or dungeon drop</th><th></th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></details>';
+});
+document.getElementById("drops").innerHTML = dh;
 </script>
 <script src="nav.js"></script>
 </body>
