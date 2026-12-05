@@ -124,18 +124,7 @@ td ul { margin: 0; padding-left: 18px; }
 </style>
 </head>
 <body>
-<header class="site">
-  <nav aria-label="Site">
-    <span class="brand">WoW Forever Guides</span>
-    <a href="main.html">Home</a>
-    <a href="HordeLevelingZones.html">Horde Leveling Zones</a>
-    <a href="EngineeringLeveling.html" aria-current="page">Pragmatic Hunter Engineering Leveling</a>
-    <a href="TailoringLeveling.html">Horde Tailoring 1-300</a>
-    <a href="ArtisanTrainers.html">Horde Artisan Trainers</a>
-    <a href="HunterFastPets.html">Hunter Fast Pets</a>
-    <a href="WeaponTrainers.html">Horde Weapon Trainers</a>
-  </nav>
-</header>
+<header class="site" id="site-nav"></header>
 <main>
   <h1>Pragmatic Hunter Engineering Leveling</h1>
   <p class="small">Each color is a rank. A bold row says when to train, and the shading follows the rank's skill range, so it starts a little later than the training row.</p>
@@ -364,5 +353,6 @@ document.querySelectorAll("#gun-table tbody tr").forEach(function (tr) {
   }
 });
 </script>
+<script src="nav.js"></script>
 </body>
 </html>

@@ -91,18 +91,7 @@ td.zone small { display: block; font-weight: 400; color: var(--muted); }
 </style>
 </head>
 <body>
-<header class="site">
-  <nav aria-label="Site">
-    <span class="brand">WoW Forever Guides</span>
-    <a href="main.html">Home</a>
-    <a href="HordeLevelingZones.html" aria-current="page">Horde Leveling Zones</a>
-    <a href="EngineeringLeveling.html">Pragmatic Hunter Engineering Leveling</a>
-    <a href="TailoringLeveling.html">Horde Tailoring 1-300</a>
-    <a href="ArtisanTrainers.html">Horde Artisan Trainers</a>
-    <a href="HunterFastPets.html">Hunter Fast Pets</a>
-    <a href="WeaponTrainers.html">Horde Weapon Trainers</a>
-  </nav>
-</header>
+<header class="site" id="site-nav"></header>
 <main>
   <h1>Horde Leveling Route, 1 to 60</h1>
   <p class="intro">Where to be at each point in your levels, split into early, mid and late bands for each decade. The Where column gives compass directions from a neighboring zone. The Notes column names the zone's towns and its dungeon, if it has one. Zones repeat across bands when they cover several levels.</p>
@@ -209,5 +198,6 @@ buttons.forEach(function (b) {
 });
 render("all");
 </script>
+<script src="nav.js"></script>
 </body>
 </html>

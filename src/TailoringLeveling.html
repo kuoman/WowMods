@@ -129,18 +129,7 @@ tr.gap td a { color: var(--accent); }
 </style>
 </head>
 <body>
-<header class="site">
-  <nav aria-label="Site">
-    <span class="brand">WoW Forever Guides</span>
-    <a href="main.html">Home</a>
-    <a href="HordeLevelingZones.html">Horde Leveling Zones</a>
-    <a href="EngineeringLeveling.html">Pragmatic Hunter Engineering Leveling</a>
-    <a href="TailoringLeveling.html" aria-current="page">Horde Tailoring 1-300</a>
-    <a href="ArtisanTrainers.html">Horde Artisan Trainers</a>
-    <a href="HunterFastPets.html">Hunter Fast Pets</a>
-    <a href="WeaponTrainers.html">Horde Weapon Trainers</a>
-  </nav>
-</header>
+<header class="site" id="site-nav"></header>
 <main>
   <h1>Horde Tailoring 1-300 Without Exotic Materials</h1>
   <p class="intro">Only cloth, thread and dye from the Tailoring Supply vendor, and leather from skinning (or bars from mining). No Mooncloth, no Felcloth, no Star Rubies, no Elemental drops. Where the usual guides need something exotic, the table shows a gap with a list of other ways across it.</p>
@@ -263,5 +252,6 @@ ROWS.forEach(function (r) {
 });
 document.getElementById("rows").innerHTML = html;
 </script>
+<script src="nav.js"></script>
 </body>
 </html>
