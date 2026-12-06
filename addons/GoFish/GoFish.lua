@@ -1,11 +1,11 @@
--- Let's Go Fish! v0.1.0
+-- Go Fish v1.0.0
 -- Left-click:  rod not equipped -> save your weapon/shield and equip the rod
 --              rod equipped     -> cast Fishing
 -- Right-click: put your saved weapon/shield back
 -- Shift-drag to move. /lgf for options.
 -- Minimap icon: left-click shows/hides all of the above, right-click or shift-click opens options.
 
-local ADDON = "LetsGoFish"
+local ADDON = "GoFish"
 local MAINHAND, OFFHAND = 16, 17
 
 local db
@@ -182,7 +182,7 @@ end
 ---------------------------------------------------------------------------
 -- The button
 ---------------------------------------------------------------------------
-local btn = CreateFrame("Button", "LetsGoFishButton", UIParent,
+local btn = CreateFrame("Button", "GoFishButton", UIParent,
     "SecureActionButtonTemplate, UIPanelButtonTemplate")
 btn:SetSize(140, 34)
 btn:SetPoint("CENTER", UIParent, "CENTER", 0, -200)
@@ -428,7 +428,7 @@ local function ApplyBinding()
     if fishing then
         SetOverrideBinding(btn, true, db.key, "INTERACTTARGET")
     else
-        SetOverrideBindingClick(btn, true, db.key, "LetsGoFishButton", "LeftButton")
+        SetOverrideBindingClick(btn, true, db.key, "GoFishButton", "LeftButton")
     end
 end
 
@@ -497,7 +497,7 @@ end
 -- cooking ingredient), [worth a look] (quest item, bag, green+ quality) or
 -- [vendor] (nothing to craft with it).
 ---------------------------------------------------------------------------
-local logFrame = CreateFrame("Frame", "LetsGoFishLog", UIParent, "BasicFrameTemplateWithInset")
+local logFrame = CreateFrame("Frame", "GoFishLog", UIParent, "BasicFrameTemplateWithInset")
 logFrame:SetSize(520, 460)
 logFrame:SetPoint("CENTER")
 logFrame:SetFrameStrata("DIALOG")
@@ -508,13 +508,13 @@ logFrame:RegisterForDrag("LeftButton")
 logFrame:SetScript("OnDragStart", logFrame.StartMoving)
 logFrame:SetScript("OnDragStop", logFrame.StopMovingOrSizing)
 logFrame:Hide()
-tinsert(UISpecialFrames, "LetsGoFishLog")  -- Esc closes it
+tinsert(UISpecialFrames, "GoFishLog")  -- Esc closes it
 
 local logTitle = logFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 logTitle:SetPoint("TOP", 0, -6)
 logTitle:SetText("Fishing Log")
 
-local logScroll = CreateFrame("ScrollFrame", "LetsGoFishLogScroll", logFrame, "UIPanelScrollFrameTemplate")
+local logScroll = CreateFrame("ScrollFrame", "GoFishLogScroll", logFrame, "UIPanelScrollFrameTemplate")
 logScroll:SetPoint("TOPLEFT", 12, -56)
 logScroll:SetPoint("BOTTOMRIGHT", -32, 12)
 local logContent = CreateFrame("Frame", nil, logScroll)
@@ -720,11 +720,11 @@ expandBtn:SetScript("OnClick", function()
 end)
 
 -- Little checkbox next to the button that opens/closes the log.
-local logCheck = CreateFrame("CheckButton", "LetsGoFishLogCheck", btn, "UICheckButtonTemplate")
+local logCheck = CreateFrame("CheckButton", "GoFishLogCheck", btn, "UICheckButtonTemplate")
 logCheck:SetSize(24, 24)
 logCheck:SetPoint("LEFT", btn, "RIGHT", 2, 0)
 do
-    local label = logCheck.Text or _G["LetsGoFishLogCheckText"]
+    local label = logCheck.Text or _G["GoFishLogCheckText"]
     if label then label:SetText("Log") end
 end
 logCheck:SetScript("OnClick", function(self)
@@ -734,11 +734,11 @@ logFrame:SetScript("OnShow", function() logCheck:SetChecked(true); RefreshLog() 
 logFrame:SetScript("OnHide", function() logCheck:SetChecked(false) end)
 
 -- Easy mode checkbox, under the Log one.
-local easyCheck = CreateFrame("CheckButton", "LetsGoFishEasyCheck", btn, "UICheckButtonTemplate")
+local easyCheck = CreateFrame("CheckButton", "GoFishEasyCheck", btn, "UICheckButtonTemplate")
 easyCheck:SetSize(24, 24)
 easyCheck:SetPoint("TOPLEFT", logCheck, "BOTTOMLEFT", 0, 4)
 do
-    local label = easyCheck.Text or _G["LetsGoFishEasyCheckText"]
+    local label = easyCheck.Text or _G["GoFishEasyCheckText"]
     if label then label:SetText("Easy") end
 end
 local RefreshOptions   -- filled in by the options panel below
@@ -807,7 +807,7 @@ local function ToggleFishingUI()
 end
 
 local function CreateMinimapButton()
-    local b = CreateFrame("Button", "LetsGoFishMinimapButton", Minimap)
+    local b = CreateFrame("Button", "GoFishMinimapButton", Minimap)
     mmButton = b
     b:SetSize(31, 31)
     b:SetFrameStrata("MEDIUM")
@@ -823,7 +823,7 @@ local function CreateMinimapButton()
 
     local icon = b:CreateTexture(nil, "ARTWORK")
     icon:SetSize(20, 20)
-    icon:SetTexture("Interface\\AddOns\\LetsGoFish\\Media\\fish")
+    icon:SetTexture("Interface\\AddOns\\GoFish\\Media\\fish")
     icon:SetPoint("TOPLEFT", 7, -5)
 
     local border = b:CreateTexture(nil, "OVERLAY")
@@ -862,7 +862,7 @@ end
 ---------------------------------------------------------------------------
 -- Options panel (Esc > Options > AddOns > Let's Go Fish!, or /lgf)
 ---------------------------------------------------------------------------
-local panel = CreateFrame("Frame", "LetsGoFishOptions", UIParent)
+local panel = CreateFrame("Frame", "GoFishOptions", UIParent)
 panel.name = "Let's Go Fish!"
 panel:Hide()
 
@@ -884,17 +884,17 @@ local sub = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
 sub:SetText("Changes apply right away.")
 
-local optShow = MakeCheck("LetsGoFishOptShow", "Show the button on screen", -64, function(on) SetButtonShown(on) end)
-local optEasy = MakeCheck("LetsGoFishOptEasy", "Easy mode: one key equips, casts, then hooks and loots the bobber", -96, function(on) SetEasy(on) end)
+local optShow = MakeCheck("GoFishOptShow", "Show the button on screen", -64, function(on) SetButtonShown(on) end)
+local optEasy = MakeCheck("GoFishOptEasy", "Easy mode: one key equips, casts, then hooks and loots the bobber", -96, function(on) SetEasy(on) end)
 
 -- key picker
 local keyLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 keyLabel:SetPoint("TOPLEFT", panel, "TOPLEFT", 52, -132)
 keyLabel:SetText("Easy mode key:")
-local keyBtn = CreateFrame("Button", "LetsGoFishOptKey", panel, "UIPanelButtonTemplate")
+local keyBtn = CreateFrame("Button", "GoFishOptKey", panel, "UIPanelButtonTemplate")
 keyBtn:SetSize(150, 24)
 keyBtn:SetPoint("LEFT", keyLabel, "RIGHT", 10, 0)
-local keyClear = CreateFrame("Button", "LetsGoFishOptKeyClear", panel, "UIPanelButtonTemplate")
+local keyClear = CreateFrame("Button", "GoFishOptKeyClear", panel, "UIPanelButtonTemplate")
 keyClear:SetSize(60, 24)
 keyClear:SetPoint("LEFT", keyBtn, "RIGHT", 6, 0)
 keyClear:SetText("Clear")
@@ -902,22 +902,22 @@ local keyHint = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 keyHint:SetPoint("TOPLEFT", keyLabel, "BOTTOMLEFT", 0, -8)
 keyHint:SetText("Click the box, then press a key, a key with Shift/Ctrl/Alt, or a mouse button. Esc cancels.")
 
-local optLure = MakeCheck("LetsGoFishOptLure", "Apply lures automatically", -196, function(on)
+local optLure = MakeCheck("GoFishOptLure", "Apply lures automatically", -196, function(on)
     if not db then return end
     db.noLure = (not on) or nil
     UpdateLabel()
 end)
-local optLoot = MakeCheck("LetsGoFishOptLoot", "Auto-loot while fishing", -228, function(on)
+local optLoot = MakeCheck("GoFishOptLoot", "Auto-loot while fishing", -228, function(on)
     if not db then return end
     db.noAutoLoot = (not on) or nil
     UpdateAutoLoot()
 end)
-local optSound = MakeCheck("LetsGoFishOptSound", "Fishing sound boost (louder splash, music and ambience muted while fishing)", -260, function(on)
+local optSound = MakeCheck("GoFishOptSound", "Fishing sound boost (louder splash, music and ambience muted while fishing)", -260, function(on)
     if not db then return end
     db.sound = on or nil
 end)
 
-local resetPos = CreateFrame("Button", "LetsGoFishOptResetPos", panel, "UIPanelButtonTemplate")
+local resetPos = CreateFrame("Button", "GoFishOptResetPos", panel, "UIPanelButtonTemplate")
 resetPos:SetSize(170, 24)
 resetPos:SetPoint("TOPLEFT", panel, "TOPLEFT", 20, -306)
 resetPos:SetText("Reset button position")
@@ -928,7 +928,7 @@ resetPos:SetScript("OnClick", function()
     btn:SetPoint("CENTER", UIParent, "CENTER", 0, -200)
     Print("Button position reset.")
 end)
-local openLog = CreateFrame("Button", "LetsGoFishOptLog", panel, "UIPanelButtonTemplate")
+local openLog = CreateFrame("Button", "GoFishOptLog", panel, "UIPanelButtonTemplate")
 openLog:SetSize(170, 24)
 openLog:SetPoint("LEFT", resetPos, "RIGHT", 10, 0)
 openLog:SetText("Open fishing log")
@@ -945,7 +945,7 @@ local note = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 note:SetPoint("TOPLEFT", panel, "TOPLEFT", 20, -392)
 note:SetWidth(520)
 note:SetJustifyH("LEFT")
-note:SetText("With the button hidden you can still fish using the Easy mode key, or a macro / keybind with:  /click LetsGoFishButton")
+note:SetText("With the button hidden you can still fish using the Easy mode key, or a macro / keybind with:  /click GoFishButton")
 
 -- key capture
 local listening = false
@@ -1149,8 +1149,8 @@ for _, e in ipairs({ "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE", "CHAT_MSG_SK
     "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", "BAG_UPDATE_DELAYED", "UNIT_INVENTORY_CHANGED" }) do pcall(ev.RegisterEvent, ev, e) end
 ev:SetScript("OnEvent", function(_, event, arg1)
     if event == "ADDON_LOADED" and arg1 == ADDON then
-        LetsGoFishDB = LetsGoFishDB or {}
-        db = LetsGoFishDB
+        GoFishDB = GoFishDB or {}
+        db = GoFishDB
         db.session = 0
         db.log = db.log or {}
         db.collapsed = db.collapsed or {}
@@ -1195,9 +1195,9 @@ ev:SetScript("OnEvent", function(_, event, arg1)
     end
 end)
 
-SLASH_LETSGOFISH1 = "/lgf"
-SLASH_LETSGOFISH2 = "/letsgofish"
-SlashCmdList["LETSGOFISH"] = function(msg)
+SLASH_GOFISH1 = "/lgf"
+SLASH_GOFISH2 = "/gofish"
+SlashCmdList["GOFISH"] = function(msg)
     msg = (msg or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
     if msg == "" or msg == "options" or msg == "config" or msg == "settings" then
         OpenOptions()
@@ -1284,6 +1284,6 @@ SlashCmdList["LETSGOFISH"] = function(msg)
         Print("Client interface number: " .. tostring(toc))
     else
         Print("/lgf (options window) | easy | key <KEY> | sound | debug | lure | req <n> | log | autoloot | clearlog | show | hide | stats | restore | reset | version")
-        Print("Macro/keybind: /click LetsGoFishButton")
+        Print("Macro/keybind: /clickGoFishButton")
     end
 end

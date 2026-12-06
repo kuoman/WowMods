@@ -1,8 +1,8 @@
 ## Interface: 16001
-## Title: Let's Go Fish!
+## Title: Go Fish!
 ## Notes: One button: equips your fishing rod, casts Fishing, and puts your gear back. Tracks catches. Optional Easy mode: one key to cast, hook and loot.
-## Author: Mathieu
-## Version: 0.3.0
-## SavedVariables: LetsGoFishDB
+## Author: Status Kuo
+## Version: 1.0.0
+## SavedVariables: GoFishDB
 
-LetsGoFish.lua
+GoFish.lua
