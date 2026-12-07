@@ -2,7 +2,7 @@
 -- Left-click:  rod not equipped -> save your weapon/shield and equip the rod
 --              rod equipped     -> cast Fishing
 -- Right-click: put your saved weapon/shield back
--- Shift-drag to move. /lgf for options.
+-- Shift-drag to move. /gf for options.
 -- Minimap icon: left-click shows/hides all of the above, right-click or shift-click opens options.
 
 local ADDON = "GoFish"
@@ -13,14 +13,14 @@ local sessionStart = time()
 local lastLootTime = 0
 
 local function Print(msg)
-    print("|cff33ccff[Let's Go Fish]|r " .. tostring(msg))
+    print("|cff33ccff[Go Fish]|r " .. tostring(msg))
 end
 
 ---------------------------------------------------------------------------
 -- Zone fishing requirements: the skill at which fish stop getting away.
 -- Taken from WoW Forever's own fishing spot data (wowf.io fishing spots page),
 -- checked Nov 2026. A few zones may still be off, so you can correct any zone
--- with  /lgf req <number>  while standing in it.
+-- with  /gf req <number>  while standing in it.
 ---------------------------------------------------------------------------
 local ZONE_REQ = {}
 do
@@ -330,7 +330,7 @@ local function UpdateLabel()
     if RodEquipped() then
         btn:SetText(PendingLure() and "Apply lure!" or "Cast line!")
     else
-        btn:SetText("Let's go fish!")
+        btn:SetText("Go Fish!")
     end
     UpdateCounter()
 end
@@ -348,12 +348,12 @@ end)
 
 btn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:AddLine("Let's Go Fish!")
+    GameTooltip:AddLine("Go Fish!")
     GameTooltip:AddLine("Left-click: equip rod, then cast Fishing", 1, 1, 1)
     GameTooltip:AddLine("Right-click: put your gear back", 1, 1, 1)
     GameTooltip:AddLine("Shift-drag: move", 0.7, 0.7, 0.7)
     if db and db.easy then
-        GameTooltip:AddLine("Easy mode: " .. (db.key and ("press " .. db.key .. " to equip, cast, then hook + loot") or "set a key with /lgf key F"), 0.5, 1, 0.5)
+        GameTooltip:AddLine("Easy mode: " .. (db.key and ("press " .. db.key .. " to equip, cast, then hook + loot") or "set a key with /gf key F"), 0.5, 1, 0.5)
     end
     GameTooltip:Show()
 end)
@@ -400,7 +400,7 @@ end)
 -- Easy mode (opt-in): one key does everything. The key clicks the button
 -- (equip / lure / cast); while the line is out it becomes Blizzard's own
 -- "interact with target" key, which hooks and loots the bobber. Needs a key:
--- /lgf key F. Also: optional fishing sound boost (/lgf sound), off by default.
+-- /gf key F. Also: optional fishing sound boost (/gf sound), off by default.
 ---------------------------------------------------------------------------
 local FISHING_IDS = { [7620] = true, [7731] = true, [7732] = true,
                       [18248] = true, [33095] = true, [51294] = true }
@@ -751,7 +751,7 @@ local function SetEasy(on)
         if db.key then
             Print("Easy mode ON: press " .. db.key .. " to equip, cast, then hook + loot.")
         else
-            Print("Easy mode ON. Pick a key: /lgf key F   (or SHIFT-F, BUTTON4 ...)")
+            Print("Easy mode ON. Pick a key: /gf key F   (or SHIFT-F, BUTTON4 ...)")
         end
     else
         Print("Easy mode OFF.")
@@ -763,7 +763,7 @@ easyCheck:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     GameTooltip:AddLine("Easy mode")
     GameTooltip:AddLine("One key equips, casts, then hooks and loots the bobber.", 1, 1, 1, true)
-    GameTooltip:AddLine("Set the key with /lgf key F", 0.7, 0.7, 0.7)
+    GameTooltip:AddLine("Set the key with /gf key F", 0.7, 0.7, 0.7)
     GameTooltip:Show()
 end)
 easyCheck:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -849,7 +849,7 @@ local function CreateMinimapButton()
 
     b:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-        GameTooltip:AddLine("Let's Go Fish!")
+        GameTooltip:AddLine("Go Fish!")
         GameTooltip:AddLine("Left-click: show/hide the fishing button", 1, 1, 1)
         GameTooltip:AddLine("Right-click or Shift-click: options", 1, 1, 1)
         GameTooltip:AddLine("Drag: move this icon", 0.7, 0.7, 0.7)
@@ -860,10 +860,10 @@ local function CreateMinimapButton()
 end
 
 ---------------------------------------------------------------------------
--- Options panel (Esc > Options > AddOns > Let's Go Fish!, or /lgf)
+-- Options panel (Esc > Options > AddOns > Go Fish!, or /gf)
 ---------------------------------------------------------------------------
 local panel = CreateFrame("Frame", "GoFishOptions", UIParent)
-panel.name = "Let's Go Fish!"
+panel.name = "Go Fish!"
 panel:Hide()
 
 local function MakeCheck(name, text, y, onClick)
@@ -879,7 +879,7 @@ end
 
 local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
 title:SetPoint("TOPLEFT", panel, "TOPLEFT", 16, -16)
-title:SetText("Let's Go Fish!")
+title:SetText("Go Fish!")
 local sub = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
 sub:SetText("Changes apply right away.")
@@ -1046,7 +1046,7 @@ OpenOptions = function()
         InterfaceOptionsFrame_OpenToCategory(panel)   -- first call can land on the wrong page
         ok = true
     end
-    if not ok then Print("Couldn't open the options window on this client. Use the /lgf commands instead (/lgf help).") end
+    if not ok then Print("Couldn't open the options window on this client. Use the /gf commands instead (/gf help).") end
 end
 
 local function AddToLog(zone, sub, name, qty)
@@ -1195,7 +1195,7 @@ ev:SetScript("OnEvent", function(_, event, arg1)
     end
 end)
 
-SLASH_GOFISH1 = "/lgf"
+SLASH_GOFISH1 = "/gf"
 SLASH_GOFISH2 = "/gofish"
 SlashCmdList["GOFISH"] = function(msg)
     msg = (msg or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
@@ -1205,7 +1205,7 @@ SlashCmdList["GOFISH"] = function(msg)
         SetButtonShown(true)
     elseif msg == "hide" then
         SetButtonShown(false)
-        Print("Button hidden. /lgf show or the options window brings it back.")
+        Print("Button hidden. /gf show or the options window brings it back.")
     elseif msg == "lure" then
         db.noLure = not db.noLure
         UpdateLabel()
@@ -1235,7 +1235,7 @@ SlashCmdList["GOFISH"] = function(msg)
     elseif msg:find("^key") then
         local k = msg:match("^key%s+(%S+)")
         if not k then
-            Print("Usage: /lgf key F   (or SHIFT-F, BUTTON4 ...)   /lgf key none to clear. Current: " .. tostring(db.key or "none"))
+            Print("Usage: /gf key F   (or SHIFT-F, BUTTON4 ...)   /gf key none to clear. Current: " .. tostring(db.key or "none"))
         elseif k == "none" then
             db.key = nil
             ApplyBinding()
@@ -1243,7 +1243,7 @@ SlashCmdList["GOFISH"] = function(msg)
         else
             db.key = k:upper()
             ApplyBinding()
-            Print("Key set to " .. db.key .. (db.easy and ". Easy mode is on." or ". Turn on Easy mode: /lgf easy"))
+            Print("Key set to " .. db.key .. (db.easy and ". Easy mode is on." or ". Turn on Easy mode: /gf easy"))
         end
     elseif msg == "autoloot" then
         db.noAutoLoot = not db.noAutoLoot
@@ -1275,7 +1275,7 @@ SlashCmdList["GOFISH"] = function(msg)
             db.req[zone] = tonumber(arg)
             Print(zone .. ": fishing requirement set to " .. arg .. ".")
         else
-            Print(zone .. " needs " .. tostring(ZoneReq(zone, GetSubZoneText())) .. "  (/lgf req <number> to correct it, /lgf req clear)")
+            Print(zone .. " needs " .. tostring(ZoneReq(zone, GetSubZoneText())) .. "  (/gf req <number> to correct it, /gf req clear)")
         end
         UpdateCounter()
         RefreshLog()
@@ -1283,7 +1283,7 @@ SlashCmdList["GOFISH"] = function(msg)
         local _, _, _, toc = GetBuildInfo()
         Print("Client interface number: " .. tostring(toc))
     else
-        Print("/lgf (options window) | easy | key <KEY> | sound | debug | lure | req <n> | log | autoloot | clearlog | show | hide | stats | restore | reset | version")
+        Print("/gf (options window) | easy | key <KEY> | sound | debug | lure | req <n> | log | autoloot | clearlog | show | hide | stats | restore | reset | version")
         Print("Macro/keybind: /clickGoFishButton")
     end
 end
