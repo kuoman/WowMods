@@ -49,25 +49,10 @@ local keyHint = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 keyHint:SetPoint("TOPLEFT", keyLabel, "BOTTOMLEFT", 0, -8)
 keyHint:SetText("Click the box, then press a key, a key with Shift/Ctrl/Alt, or a mouse button. Esc cancels.")
 
-local optLure = MakeCheck("GoFishOptLure", "Apply lures automatically", -196, function(on)
-    if not db then return end
-    db.noLure = (not on) or nil
-    UpdateLabel()
-end)
-local optFood = MakeCheck("GoFishOptFood", "Eat Food", -292, function(on)
-    if not db then return end
-    db.noFood = (not on) or nil
-    UpdateLabel()
-end)
-local optLoot = MakeCheck("GoFishOptLoot", "Auto-loot while fishing", -228, function(on)
-    if not db then return end
-    db.noAutoLoot = (not on) or nil
-    UpdateAutoLoot()
-end)
-local optSound = MakeCheck("GoFishOptSound", "Fishing sound boost (louder splash, music and ambience muted while fishing)", -260, function(on)
-    if not db then return end
-    db.sound = on or nil
-end)
+local optLure = MakeCheck("GoFishOptLure", "Apply lures automatically", -196, function(on) ns.SetSetting("lure", on) end)
+local optFood = MakeCheck("GoFishOptFood", "Eat Food", -292, function(on) ns.SetSetting("food", on) end)
+local optLoot = MakeCheck("GoFishOptLoot", "Auto-loot while fishing", -228, function(on) ns.SetSetting("autoLoot", on) end)
+local optSound = MakeCheck("GoFishOptSound", "Fishing sound boost (louder splash, music and ambience muted while fishing)", -260, function(on) ns.SetSetting("sound", on) end)
 
 local resetPos = CreateFrame("Button", "GoFishOptResetPos", panel, "UIPanelButtonTemplate")
 resetPos:SetSize(170, 24)
@@ -104,10 +89,10 @@ local function RefreshOptions()
     if not db then return end
     optShow:SetChecked(not db.hidden)
     optEasy:SetChecked(db.easy and true or false)
-    optLure:SetChecked(not db.noLure)
-    optFood:SetChecked(not db.noFood)
-    optLoot:SetChecked(not db.noAutoLoot)
-    optSound:SetChecked(db.sound and true or false)
+    optLure:SetChecked(db.lure)
+    optFood:SetChecked(db.food)
+    optLoot:SetChecked(db.autoLoot)
+    optSound:SetChecked(db.sound)
     keyBtn:SetText(listening and "Press a key..." or KeyText())
     if db.hidden and not (db.easy and db.key) then
         warn:SetText("The button is hidden and Easy mode has no key, so you have no way to cast. Show the button or set an Easy mode key.")

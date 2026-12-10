@@ -22,7 +22,7 @@ local function Consumable(o)
 
     -- the item to use right now, or nil
     function c.pending()
-        if not db or db[o.offFlag] or not RodEquipped() then return nil end
+        if not db or not db[o.setting] or not RodEquipped() then return nil end
         if GetTime() - lastUse < CLICK_GUARD then return nil end
         if o.active() then return nil end
         return o.find()
@@ -53,7 +53,7 @@ local function FindLure()
 end
 
 local LureConsumable = Consumable{
-    action = "lure", label = "Apply lure!", offFlag = "noLure",
+    action = "lure", label = "Apply lure!", setting = "lure",
     active = Compat.MainHandEnchanted,
     find = FindLure,
     -- use the lure, then click it onto the main-hand pole
@@ -77,7 +77,7 @@ local function FindFood()
 end
 
 local FoodConsumable = Consumable{
-    action = "eat", label = "Eat food!", offFlag = "noFood",
+    action = "eat", label = "Eat food!", setting = "food",
     active = function() return HasWellFed() or IsEating() end,   -- fed, or still eating
     find = FindFood,
     macro = function(food) return "/use item:" .. food.id end,

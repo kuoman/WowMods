@@ -144,3 +144,5 @@ btn:SetScript("PostClick", function(_, _, down)
 end)
 
 ns.btn, ns.UpdateCounter, ns.UpdateLabel = btn, UpdateCounter, UpdateLabel
+ns.OnSettingChanged("lure", UpdateLabel)
+ns.OnSettingChanged("food", UpdateLabel)

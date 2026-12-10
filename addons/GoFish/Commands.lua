@@ -21,13 +21,11 @@ SlashCmdList["GOFISH"] = function(msg)
         SetButtonShown(false)
         Print("Button hidden. /gf show or the options window brings it back.")
     elseif msg == "lure" then
-        db.noLure = not db.noLure
-        UpdateLabel()
-        Print("Auto-apply lure: " .. (db.noLure and "OFF" or "ON"))
+        ns.SetSetting("lure", not db.lure)
+        Print("Auto-apply lure: " .. (db.lure and "ON" or "OFF"))
     elseif msg == "food" then
-        db.noFood = not db.noFood
-        UpdateLabel()
-        Print("Auto-eat food: " .. (db.noFood and "OFF" or "ON"))
+        ns.SetSetting("food", not db.food)
+        Print("Auto-eat food: " .. (db.food and "ON" or "OFF"))
     elseif msg == "debug" then
         local known = FishingKnown()
         Print("--- debug (copy this into a comment if something doesn't work) ---")
@@ -41,16 +39,16 @@ SlashCmdList["GOFISH"] = function(msg)
         Print("lure in bags: " .. (lure and lure.name or "none") .. ", lure on pole: " .. tostring(Compat.MainHandEnchanted()))
         local food = FindFood()
         Print("food in bags: " .. (food and (food.name .. " (id " .. food.id .. ")") or "none")
-            .. ", Well Fed buff: " .. tostring(HasWellFed()) .. ", eating: " .. tostring(IsEating()) .. ", auto-eat: " .. (db.noFood and "OFF" or "ON"))
+            .. ", Well Fed buff: " .. tostring(HasWellFed()) .. ", eating: " .. tostring(IsEating()) .. ", auto-eat: " .. (db.food and "ON" or "OFF"))
         Print("button: " .. tostring((btn:GetText())) .. ", click does: " .. tostring((btn:GetAttribute("type1"))) .. " " .. tostring((btn:GetAttribute("macrotext1"))))
-        Print("auto-loot: addon " .. (db.noAutoLoot and "OFF" or "ON") .. ", game setting " .. tostring(Compat.GetCVar("autoLootDefault") or "?")
+        Print("auto-loot: addon " .. (db.autoLoot and "ON" or "OFF") .. ", game setting " .. tostring(Compat.GetCVar("autoLootDefault") or "?")
             .. ", auto-loot toggle key: " .. tostring(Compat.ModifiedClick("AUTOLOOTTOGGLE") or "?"))
         Print("easy mode: " .. tostring(db.easy or false) .. ", key: " .. tostring(db.key or "none")
             .. ", key-down cvar: " .. tostring(Compat.GetCVar("ActionButtonUseKeyDown") or "?"))
     elseif msg == "easy" then
         SetEasy(not db.easy)
     elseif msg == "sound" then
-        db.sound = (not db.sound) or nil
+        ns.SetSetting("sound", not db.sound)
         Print("Fishing sound boost: " .. (db.sound and "ON (splash louder, music/ambience muted while fishing)" or "OFF"))
     elseif msg:find("^key") then
         local k = msg:match("^key%s+(%S+)")
@@ -66,9 +64,8 @@ SlashCmdList["GOFISH"] = function(msg)
             Print("Key set to " .. db.key .. (db.easy and ". Easy mode is on." or ". Turn on Easy mode: /gf easy"))
         end
     elseif msg == "autoloot" then
-        db.noAutoLoot = not db.noAutoLoot
-        UpdateAutoLoot()
-        Print("Auto-loot while fishing: " .. (db.noAutoLoot and "OFF" or "ON"))
+        ns.SetSetting("autoLoot", not db.autoLoot)
+        Print("Auto-loot while fishing: " .. (db.autoLoot and "ON" or "OFF"))
     elseif msg == "stats" then
         ShowStats()
     elseif msg == "restore" then

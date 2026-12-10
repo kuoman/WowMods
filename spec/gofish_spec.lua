@@ -619,7 +619,7 @@ describe("GoFish", function()
 
         it("shows the saved settings", function()
             fire = boot()
-            _G.GoFishDB.noLure = true
+            _G.GoFishDB.lure = false
             _G.GoFishDB.easy = true
             press(_G.GoFishOptions, "OnShow")
             assert.is_false(_G.GoFishOptLure:GetChecked())
@@ -635,12 +635,12 @@ describe("GoFish", function()
             tick(_G.GoFishOptLoot, false)
             tick(_G.GoFishOptSound, true)
             local db = _G.GoFishDB
-            assert.is_true(db.noLure)
-            assert.is_true(db.noFood)
-            assert.is_true(db.noAutoLoot)
+            assert.is_false(db.lure)
+            assert.is_false(db.food)
+            assert.is_false(db.autoLoot)
             assert.is_true(db.sound)
             tick(_G.GoFishOptLure, true)
-            assert.is_nil(db.noLure)
+            assert.is_true(db.lure)
         end)
 
         it("hides and shows the button", function()
@@ -844,6 +844,50 @@ describe("GoFish", function()
             equipRod()
             refresh()
             assert.are.equal("0", world.cvars.autoLootDefault)
+        end)
+    end)
+
+
+    describe("settings", function()
+
+        it("starts with lures, food and auto-loot on and the sound boost off", function()
+            fire = boot()
+            local db = _G.GoFishDB
+            assert.is_true(db.lure)
+            assert.is_true(db.food)
+            assert.is_true(db.autoLoot)
+            assert.is_false(db.sound)
+        end)
+
+        it("converts the switches an older version saved", function()
+            _G.GoFishDB = { noLure = true, noAutoLoot = true, key = "F" }
+            fire = boot()
+            local db = _G.GoFishDB
+            assert.is_false(db.lure)
+            assert.is_true(db.food)
+            assert.is_false(db.autoLoot)
+            assert.is_nil(db.noLure)
+            assert.is_nil(db.noAutoLoot)
+            assert.are.equal("F", db.key)
+        end)
+
+        it("keeps a setting made with the new names over an old leftover", function()
+            _G.GoFishDB = { noFood = true, food = true }
+            fire = boot()
+            assert.is_true(_G.GoFishDB.food)
+            assert.is_nil(_G.GoFishDB.noFood)
+        end)
+
+        it("changes a switch the same way from the panel and from a command", function()
+            equipRod()
+            inBag(REDGILL, "Filet of Redgill")
+            fire = boot()
+            assert.are.equal("Eat food!", label())
+            tick(_G.GoFishOptFood, false)
+            assert.are.equal("Cast line!", label())
+            slash("food")
+            assert.are.equal("Eat food!", label())
+            assert.is_true(_G.GoFishOptFood:GetChecked())
         end)
     end)
 

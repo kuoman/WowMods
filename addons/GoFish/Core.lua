@@ -19,9 +19,37 @@ function ns.OnDB(fn)
     dbListeners[#dbListeners + 1] = fn
     if ns.db then fn(ns.db) end
 end
+
+-- Yes/no switches live in the saved variables as plain positive flags. Older
+-- versions stored the opposite (noLure = true); those are converted on load.
+local DEFAULTS = { lure = true, food = true, autoLoot = true, sound = false }
+local LEGACY = { noLure = "lure", noFood = "food", noAutoLoot = "autoLoot" }
+
 function ns.SetDB(d)
+    for old, new in pairs(LEGACY) do
+        if d[old] ~= nil then
+            if d[new] == nil then d[new] = not d[old] end
+            d[old] = nil
+        end
+    end
+    for key, value in pairs(DEFAULTS) do
+        if d[key] == nil then d[key] = value end
+    end
     ns.db = d
     for _, fn in ipairs(dbListeners) do fn(d) end
+end
+
+-- One way to change a switch, whether it comes from the options panel or a
+-- slash command. Files that must react register with ns.OnSettingChanged.
+local settingListeners = {}
+function ns.OnSettingChanged(key, fn)
+    settingListeners[key] = settingListeners[key] or {}
+    table.insert(settingListeners[key], fn)
+end
+function ns.SetSetting(key, value)
+    ns.db[key] = value
+    for _, fn in ipairs(settingListeners[key] or {}) do fn(value) end
+    if ns.RefreshOptions then ns.RefreshOptions() end
 end
 
 function ns.Print(msg)

@@ -103,7 +103,7 @@ end
 ---------------------------------------------------------------------------
 local function UpdateAutoLoot()
     if not db or InCombatLockdown() then return end
-    if RodEquipped() and not db.noAutoLoot then
+    if RodEquipped() and db.autoLoot then
         if db.origAutoLoot == nil then db.origAutoLoot = Compat.GetCVar("autoLootDefault") end
         Compat.SetCVar("autoLootDefault", 1)
     elseif db.origAutoLoot ~= nil then
@@ -115,3 +115,4 @@ end
 function ns.InvalidateBags() bagCache = nil end
 ns.RodEquipped, ns.FindRodInBags, ns.Bags = RodEquipped, FindRodInBags, Bags
 ns.EquipRod, ns.RestoreGear, ns.UpdateAutoLoot = EquipRod, RestoreGear, UpdateAutoLoot
+ns.OnSettingChanged("autoLoot", UpdateAutoLoot)
