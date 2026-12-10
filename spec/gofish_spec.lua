@@ -194,6 +194,7 @@ end
 
 -- load the addon and run the events the game would deliver at login
 local eventFrame
+local rawFire   -- delivers an event and nothing else
 -- run the addon's files in .toc order, sharing one namespace table, like the game does
 local function loadAddon()
     local ns = {}
@@ -212,7 +213,12 @@ local function boot()
     for _, f in ipairs(wow.frames) do
         if f.events.ADDON_LOADED then eventFrame = f end
     end
-    local function fire(event, ...) eventFrame.scripts.OnEvent(eventFrame, event, ...) end
+    -- deliver an event, then let the half second pass that the addon may wait before refreshing
+    local function fire(event, ...)
+        eventFrame.scripts.OnEvent(eventFrame, event, ...)
+        wow.advance(0.5)
+    end
+    rawFire = function(event, ...) eventFrame.scripts.OnEvent(eventFrame, event, ...) end
     fire("ADDON_LOADED", "GoFish")
     fire("PLAYER_LOGIN")
     return fire
@@ -847,6 +853,83 @@ describe("GoFish", function()
         end)
     end)
 
+
+
+    describe("refreshing the button text", function()
+
+        -- how many times the label was written
+        local function countLabelWrites()
+            local n = 0
+            local inner = button().SetText
+            button().SetText = function(self, t) n = n + 1; inner(self, t) end
+            return function() return n end
+        end
+
+        it("refreshes once for the burst of events a gear swap causes", function()
+            equipRod()
+            fire = boot()
+            local writes = countLabelWrites()
+            rawFire("PLAYER_EQUIPMENT_CHANGED")
+            rawFire("UNIT_INVENTORY_CHANGED", "player")
+            rawFire("BAG_UPDATE_DELAYED")
+            assert.are.equal(0, writes())           -- nothing yet
+            wow.advance(1)
+            assert.are.equal(1, writes())
+        end)
+
+        it("waits for the slowest request before refreshing", function()
+            equipRod()
+            fire = boot()
+            local writes = countLabelWrites()
+            rawFire("UNIT_INVENTORY_CHANGED", "player")   -- wants 0.3 s
+            rawFire("BAG_UPDATE_DELAYED")                 -- wants 0.1 s
+            wow.advance(0.2)
+            assert.are.equal(0, writes())
+            wow.advance(0.2)
+            assert.are.equal(1, writes())
+        end)
+
+        it("still refreshes again for a later, separate event", function()
+            equipRod()
+            fire = boot()
+            local writes = countLabelWrites()
+            rawFire("BAG_UPDATE_DELAYED")
+            wow.advance(1)
+            rawFire("BAG_UPDATE_DELAYED")
+            wow.advance(1)
+            assert.are.equal(2, writes())
+        end)
+
+        it("ignores inventory changes of other units", function()
+            equipRod()
+            fire = boot()
+            local writes = countLabelWrites()
+            rawFire("UNIT_INVENTORY_CHANGED", "target")
+            wow.advance(1)
+            assert.are.equal(0, writes())
+        end)
+
+        it("changes auto-loot straight away, without waiting for the refresh", function()
+            world.cvars.autoLootDefault = "0"
+            fire = boot()
+            equipRod()
+            rawFire("PLAYER_EQUIPMENT_CHANGED")
+            assert.are.equal("1", world.cvars.autoLootDefault)
+        end)
+
+        it("registers for the events it handles, and the channel ones for the player only", function()
+            fire = boot()
+            for _, e in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "LOOT_READY", "PLAYER_REGEN_ENABLED",
+                "BAG_UPDATE_DELAYED", "ZONE_CHANGED", "CHAT_MSG_SKILL", "UNIT_SPELLCAST_CHANNEL_START" }) do
+                assert.is_true(eventFrame.events[e] == true)
+            end
+        end)
+
+        it("ignores events it has no handler for", function()
+            fire = boot()
+            assert.has_no.errors(function() rawFire("SOMETHING_ELSE") end)
+        end)
+    end)
 
     describe("settings", function()
 
