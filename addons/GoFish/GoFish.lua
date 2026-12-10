@@ -381,12 +381,25 @@ local function UpdateCounter()
     end
 end
 
+-- What the next left-click does. The label and the click both ask this, so
+-- they can never disagree. Returns the action and, for "eat" / "lure", the item.
+--   "equip"  swap in the fishing pole
+--   "eat"    eat food (item = { name, id })
+--   "lure"   put a lure on the pole (item = { name, id })
+--   "cast"   cast Fishing
+local function NextAction()
+    if not RodEquipped() then return "equip" end
+    local food = PendingFood()
+    if food then return "eat", food end
+    local lure = PendingLure()
+    if lure then return "lure", lure end
+    return "cast"
+end
+
+local LABELS = { equip = "Go Fish!", eat = "Eat food!", lure = "Apply lure!", cast = "Cast line!" }
+
 local function UpdateLabel()
-    if RodEquipped() then
-        btn:SetText(PendingFood() and "Eat food!" or PendingLure() and "Apply lure!" or "Cast line!")
-    else
-        btn:SetText("Go Fish!")
-    end
+    btn:SetText(LABELS[(NextAction())])
     UpdateCounter()
 end
 
@@ -427,29 +440,28 @@ btn:SetScript("PreClick", function(self, button, down)
         RestoreGear()
         return
     end
-    if RodEquipped() then
-        if FishingKnown() == false then
-            Print("You haven't learned Fishing yet - visit a fishing trainer first.")
-        end
-        local food = PendingFood()
-        local lure = (not food) and PendingLure() or nil
-        if food then
-            self:SetAttribute("macrotext1", "/use item:" .. food.id)
-            lastFoodClick = GetTime()
-            Print("Eating " .. food.name .. " - stand still, then click again.")
-        elseif lure then
-            -- use the lure, then click it onto the main-hand pole
-            self:SetAttribute("macrotext1", "/use item:" .. lure.id .. "\n/use 16")
-            lastLureClick = GetTime()
-            Print("Applying " .. lure.name .. " - click again to cast.")
-        else
-            self:SetAttribute("macrotext1", CastMacro())
-        end
-        self:SetAttribute("type1", "macro")
-    else
+    local action, item = NextAction()
+    if action == "equip" then
         self:SetAttribute("type1", nil)       -- this click only equips
         if EquipRod() then Print("Pole equipped. Click again to cast.") end
+        return
     end
+    if FishingKnown() == false then
+        Print("You haven't learned Fishing yet - visit a fishing trainer first.")
+    end
+    if action == "eat" then
+        self:SetAttribute("macrotext1", "/use item:" .. item.id)
+        lastFoodClick = GetTime()
+        Print("Eating " .. item.name .. " - stand still, then click again.")
+    elseif action == "lure" then
+        -- use the lure, then click it onto the main-hand pole
+        self:SetAttribute("macrotext1", "/use item:" .. item.id .. "\n/use 16")
+        lastLureClick = GetTime()
+        Print("Applying " .. item.name .. " - click again to cast.")
+    else
+        self:SetAttribute("macrotext1", CastMacro())
+    end
+    self:SetAttribute("type1", "macro")
 end)
 
 btn:SetScript("PostClick", function(_, _, down)
