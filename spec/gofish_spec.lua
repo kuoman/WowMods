@@ -354,14 +354,52 @@ describe("GoFish", function()
             assert.are.equal("/cast Fishing", button():GetAttribute("macrotext1"))
         end)
 
-        it("offers the food again after eight seconds if the buff never came", function()
+        it("does not eat a second time on a fast double-click", function()
             equipRod()
             inBag(REDGILL, "Filet of Redgill")
             fire = boot()
             click()
-            world.now = world.now + 9
+            world.now = world.now + 0.3
+            click()
+            assert.are.equal("/cast Fishing", button():GetAttribute("macrotext1"))
+        end)
+
+        it("offers the food again if eating was interrupted", function()
+            equipRod()
+            inBag(REDGILL, "Filet of Redgill")
+            fire = boot()
+            click()
+            world.now = world.now + 2    -- no buff ever appeared
             click()
             assert.are.equal("/use item:" .. REDGILL, button():GetAttribute("macrotext1"))
+        end)
+
+        it("waits while you are still eating, however long that takes", function()
+            equipRod()
+            inBag(REDGILL, "Filet of Redgill")
+            fire = boot()
+            click()
+            world.auras = { "Food" }
+            world.now = world.now + 15
+            refresh()
+            assert.are.equal("Cast line!", label())
+            world.auras = {}             -- interrupted
+            refresh()
+            assert.are.equal("Eat food!", label())
+        end)
+
+        it("puts no timer on the lure: it is offered again the moment the enchant is gone", function()
+            equipRod()
+            world.fishing = { skill = 75, max = 75 }
+            inBag(SHINY_BAUBLE, "Shiny Bauble")
+            fire = boot()
+            click()
+            world.now = world.now + 2
+            refresh()
+            assert.are.equal("Apply lure!", label())
+            world.weaponEnchant = true
+            refresh()
+            assert.are.equal("Cast line!", label())
         end)
 
         it("applies a lure to the main hand, then casts on the next click", function()

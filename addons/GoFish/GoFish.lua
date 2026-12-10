@@ -273,7 +273,10 @@ end
 -- active, what to use from your bags, and what the click does. The shared
 -- rules live here: pole equipped, not switched off, not just used, not active.
 ---------------------------------------------------------------------------
-local REUSE_DELAY = 8   -- seconds to wait after using one: the effect takes a moment to show
+-- Whether an item is still needed comes from the game itself (the weapon enchant,
+-- the food buffs), not from a timer. This only stops a fast double-click from
+-- using a second one before the game has registered the first.
+local CLICK_GUARD = 1   -- seconds
 
 local function Consumable(o)
     local lastUse = 0
@@ -282,7 +285,7 @@ local function Consumable(o)
     -- the item to use right now, or nil
     function c.pending()
         if not db or db[o.offFlag] or not RodEquipped() then return nil end
-        if GetTime() - lastUse < REUSE_DELAY then return nil end
+        if GetTime() - lastUse < CLICK_GUARD then return nil end
         if o.active() then return nil end
         return o.find()
     end
@@ -336,8 +339,9 @@ local LureConsumable = Consumable{
 ---------------------------------------------------------------------------
 local FOODS = { "Filet of Redgill", "Rockscale Cod" }   -- best first
 local WELL_FED = "Well Fed"
+local EATING = "Food"   -- the buff you have while sitting and eating (English client)
 
-local function HasWellFed()
+local function HasBuff(wanted)
     for i = 1, 40 do
         local name
         if C_UnitAuras and C_UnitAuras.GetAuraDataByIndex then
@@ -348,10 +352,13 @@ local function HasWellFed()
             name = UnitBuff("player", i)
             if not name then return false end
         end
-        if name == WELL_FED then return true end
+        if name == wanted then return true end
     end
     return false
 end
+
+local function HasWellFed() return HasBuff(WELL_FED) end
+local function IsEating() return HasBuff(EATING) end
 
 local function FindFood()
     local _, have = Bags()
@@ -362,7 +369,7 @@ end
 
 local FoodConsumable = Consumable{
     action = "eat", label = "Eat food!", offFlag = "noFood",
-    active = HasWellFed,
+    active = function() return HasWellFed() or IsEating() end,   -- fed, or still eating
     find = FindFood,
     macro = function(food) return "/use item:" .. food.id end,
     announce = function(food) return "Eating " .. food.name .. " - stand still, then click again." end,
@@ -1334,7 +1341,7 @@ SlashCmdList["GOFISH"] = function(msg)
         Print("lure in bags: " .. (lure and lure.name or "none") .. ", lure on pole: " .. tostring((GetWeaponEnchantInfo and (GetWeaponEnchantInfo())) or false))
         local food = FindFood()
         Print("food in bags: " .. (food and (food.name .. " (id " .. food.id .. ")") or "none")
-            .. ", Well Fed buff: " .. tostring(HasWellFed()) .. ", auto-eat: " .. (db.noFood and "OFF" or "ON"))
+            .. ", Well Fed buff: " .. tostring(HasWellFed()) .. ", eating: " .. tostring(IsEating()) .. ", auto-eat: " .. (db.noFood and "OFF" or "ON"))
         Print("button: " .. tostring((btn:GetText())) .. ", click does: " .. tostring((btn:GetAttribute("type1"))) .. " " .. tostring((btn:GetAttribute("macrotext1"))))
         local okk, alk = pcall(GetModifiedClick, "AUTOLOOTTOGGLE")
         Print("auto-loot: addon " .. (db.noAutoLoot and "OFF" or "ON") .. ", game setting " .. tostring((GetCVar and (GetCVar("autoLootDefault"))) or "?")
