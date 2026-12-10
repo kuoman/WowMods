@@ -891,6 +891,74 @@ describe("GoFish", function()
         end)
     end)
 
+
+    describe("command parsing", function()
+
+        it("lists every command in the help, in order", function()
+            fire = boot()
+            slash("nonsense")
+            assert.is_true(wow.printed("/gf (options window) | easy | key <KEY> | sound | debug | lure | food | req <n> | autoloot | show | hide | stats | restore | reset | version"))
+        end)
+
+        it("ignores case and surrounding spaces", function()
+            fire = boot()
+            slash("  HIDE  ")
+            assert.is_false(button():IsShown())
+        end)
+
+        it("opens the options for the empty command and its aliases", function()
+            fire = boot()
+            for _, cmd in ipairs({ "", "options", "config", "settings" }) do
+                world.printed = {}
+                slash(cmd)
+                assert.is_true(wow.printed("options window"))
+            end
+        end)
+
+        it("does not mistake a longer word for a command", function()
+            fire = boot()
+            slash("keyboard F")
+            assert.is_nil(_G.GoFishDB.key)
+            assert.is_true(wow.printed("/gf (options window)"))
+        end)
+
+        it("explains the key command when given no key", function()
+            fire = boot()
+            slash("key")
+            assert.is_true(wow.printed("Usage: /gf key F"))
+        end)
+
+        it("takes the first word after a command as its argument", function()
+            fire = boot()
+            world.zone = "Elwynn Forest"
+            slash("req 60 extra words")
+            assert.are.equal(60, _G.GoFishDB.req["Elwynn Forest"])
+        end)
+    end)
+
+    describe("options panel layout", function()
+
+        local function anchoredTo(frame)
+            local p = frame.points[#frame.points]
+            return p and p.relativeTo
+        end
+
+        it("stacks the switches one under the next", function()
+            fire = boot()
+            assert.are.equal(_G.GoFishOptLure, anchoredTo(_G.GoFishOptFood))
+            assert.are.equal(_G.GoFishOptFood, anchoredTo(_G.GoFishOptLoot))
+            assert.are.equal(_G.GoFishOptLoot, anchoredTo(_G.GoFishOptSound))
+            assert.are.equal(_G.GoFishOptSound, anchoredTo(_G.GoFishOptResetPos))
+        end)
+
+        it("has a checkbox for every setting and keeps them in step", function()
+            fire = boot()
+            tick(_G.GoFishOptSound, true)
+            slash("sound")
+            assert.is_false(_G.GoFishOptSound:GetChecked() and true or false)
+        end)
+    end)
+
     describe("the rest of the commands", function()
 
         it("shows and hides the button", function()

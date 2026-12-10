@@ -13,15 +13,20 @@ local panel = CreateFrame("Frame", "GoFishOptions", UIParent)
 panel.name = "Go Fish!"
 panel:Hide()
 
-local function MakeCheck(name, text, y, onClick)
+-- A checkbox with a label. Position it with Below() so rows follow each other.
+local function MakeCheck(name, text, onClick)
     local cb = CreateFrame("CheckButton", name, panel, "UICheckButtonTemplate")
     cb:SetSize(26, 26)
-    cb:SetPoint("TOPLEFT", panel, "TOPLEFT", 16, y)
     local fs = cb:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     fs:SetPoint("LEFT", cb, "RIGHT", 4, 1)
     fs:SetText(text)
     cb:SetScript("OnClick", function(self) onClick(self:GetChecked() and true or false) end)
     return cb
+end
+
+-- place a control under another one, so nothing needs a hand-counted offset
+local function Below(frame, previous, x, y)
+    frame:SetPoint("TOPLEFT", previous, "BOTTOMLEFT", x or 0, y or -6)
 end
 
 local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
@@ -31,12 +36,14 @@ local sub = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
 sub:SetText("Changes apply right away.")
 
-local optShow = MakeCheck("GoFishOptShow", "Show the button on screen", -64, function(on) SetButtonShown(on) end)
-local optEasy = MakeCheck("GoFishOptEasy", "Easy mode: one key equips, casts, then hooks and loots the bobber", -96, function(on) SetEasy(on) end)
+local optShow = MakeCheck("GoFishOptShow", "Show the button on screen", function(on) SetButtonShown(on) end)
+Below(optShow, sub, 0, -14)
+local optEasy = MakeCheck("GoFishOptEasy", "Easy mode: one key equips, casts, then hooks and loots the bobber", function(on) SetEasy(on) end)
+Below(optEasy, optShow)
 
 -- key picker
 local keyLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-keyLabel:SetPoint("TOPLEFT", panel, "TOPLEFT", 52, -132)
+Below(keyLabel, optEasy, 36, -10)
 keyLabel:SetText("Easy mode key:")
 local keyBtn = CreateFrame("Button", "GoFishOptKey", panel, "UIPanelButtonTemplate")
 keyBtn:SetSize(150, 24)
@@ -46,17 +53,29 @@ keyClear:SetSize(60, 24)
 keyClear:SetPoint("LEFT", keyBtn, "RIGHT", 6, 0)
 keyClear:SetText("Clear")
 local keyHint = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-keyHint:SetPoint("TOPLEFT", keyLabel, "BOTTOMLEFT", 0, -8)
+Below(keyHint, keyLabel, 0, -8)
 keyHint:SetText("Click the box, then press a key, a key with Shift/Ctrl/Alt, or a mouse button. Esc cancels.")
 
-local optLure = MakeCheck("GoFishOptLure", "Apply lures automatically", -196, function(on) ns.SetSetting("lure", on) end)
-local optFood = MakeCheck("GoFishOptFood", "Eat Food", -292, function(on) ns.SetSetting("food", on) end)
-local optLoot = MakeCheck("GoFishOptLoot", "Auto-loot while fishing", -228, function(on) ns.SetSetting("autoLoot", on) end)
-local optSound = MakeCheck("GoFishOptSound", "Fishing sound boost (louder splash, music and ambience muted while fishing)", -260, function(on) ns.SetSetting("sound", on) end)
+-- The yes/no switches. Each is a setting (see Core.lua) with a checkbox; to add one,
+-- add a row here and a default in Core.lua.
+local TOGGLES = {
+    { name = "GoFishOptLure",  setting = "lure",     text = "Apply lures automatically" },
+    { name = "GoFishOptFood",  setting = "food",     text = "Eat Food" },
+    { name = "GoFishOptLoot",  setting = "autoLoot", text = "Auto-loot while fishing" },
+    { name = "GoFishOptSound", setting = "sound",    text = "Fishing sound boost (louder splash, music and ambience muted while fishing)" },
+}
+local toggleChecks = {}   -- setting -> checkbox
+local lastToggle
+for i, t in ipairs(TOGGLES) do
+    local cb = MakeCheck(t.name, t.text, function(on) ns.SetSetting(t.setting, on) end)
+    if lastToggle then Below(cb, lastToggle) else Below(cb, keyHint, -36, -16) end
+    toggleChecks[t.setting] = cb
+    lastToggle = cb
+end
 
 local resetPos = CreateFrame("Button", "GoFishOptResetPos", panel, "UIPanelButtonTemplate")
 resetPos:SetSize(170, 24)
-resetPos:SetPoint("TOPLEFT", panel, "TOPLEFT", 20, -336)
+Below(resetPos, lastToggle, 4, -14)
 resetPos:SetText("Reset button position")
 resetPos:SetScript("OnClick", function()
     if InCombatLockdown() then Print("Can't move the button in combat.") return end
@@ -66,12 +85,12 @@ resetPos:SetScript("OnClick", function()
     Print("Button position reset.")
 end)
 local warn = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-warn:SetPoint("TOPLEFT", panel, "TOPLEFT", 20, -376)
+Below(warn, resetPos, 0, -16)
 warn:SetWidth(520)
 warn:SetJustifyH("LEFT")
 warn:SetTextColor(1, 0.6, 0.2)
 local note = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-note:SetPoint("TOPLEFT", panel, "TOPLEFT", 20, -422)
+Below(note, warn, 0, -10)
 note:SetWidth(520)
 note:SetJustifyH("LEFT")
 note:SetText("With the button hidden you can still fish using the Easy mode key, or a macro / keybind with:  /click GoFishButton")
@@ -89,10 +108,7 @@ local function RefreshOptions()
     if not db then return end
     optShow:SetChecked(not db.hidden)
     optEasy:SetChecked(db.easy and true or false)
-    optLure:SetChecked(db.lure)
-    optFood:SetChecked(db.food)
-    optLoot:SetChecked(db.autoLoot)
-    optSound:SetChecked(db.sound)
+    for setting, cb in pairs(toggleChecks) do cb:SetChecked(db[setting]) end
     keyBtn:SetText(listening and "Press a key..." or KeyText())
     if db.hidden and not (db.easy and db.key) then
         warn:SetText("The button is hidden and Easy mode has no key, so you have no way to cast. Show the button or set an Easy mode key.")
