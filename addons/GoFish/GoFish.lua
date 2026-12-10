@@ -77,17 +77,30 @@ local function RodEquipped()
     return IsRod(GetInventoryItemID("player", MAINHAND))
 end
 
-local function FindRodInBags()
+-- One pass over your bags. Returns
+--   byID   itemID -> true
+--   byName item name -> itemID   (from the item link, so English-client names)
+--   rod    link (or itemID) of the first fishing pole, or nil
+local function ScanBags()
+    local byID, byName, rod = {}, {}, nil
     local lastBag = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4
     for bag = 0, lastBag do
-        local slots = C_Container.GetContainerNumSlots(bag) or 0
-        for slot = 1, slots do
+        for slot = 1, (C_Container.GetContainerNumSlots(bag) or 0) do
             local info = C_Container.GetContainerItemInfo(bag, slot)
-            if info and IsRod(info.itemID) then
-                return info.hyperlink or info.itemID
+            if info and info.itemID then
+                byID[info.itemID] = true
+                local name = info.hyperlink and info.hyperlink:match("|h%[(.-)%]|h")
+                if name then byName[name] = info.itemID end
+                if not rod and IsRod(info.itemID) then rod = info.hyperlink or info.itemID end
             end
         end
     end
+    return byID, byName, rod
+end
+
+local function FindRodInBags()
+    local _, _, rod = ScanBags()
+    return rod
 end
 
 local function Equip(item, slot)
@@ -261,14 +274,7 @@ local lastLureClick = 0
 
 local function FindLure()
     local skill = GetFishingSkill() or 0
-    local have = {}   -- itemID -> true, from your bags
-    local lastBag = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4
-    for bag = 0, lastBag do
-        for slot = 1, (C_Container.GetContainerNumSlots(bag) or 0) do
-            local info = C_Container.GetContainerItemInfo(bag, slot)
-            if info and info.itemID then have[info.itemID] = true end
-        end
-    end
+    local have = ScanBags()
     for _, l in ipairs(LURES) do
         if have[l.id] and skill >= l.min then
             local shown = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(l.id) or l.name
@@ -312,15 +318,7 @@ local function HasWellFed()
 end
 
 local function FindFood()
-    local have = {}   -- item name -> item ID, from your bags
-    local lastBag = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4
-    for bag = 0, lastBag do
-        for slot = 1, (C_Container.GetContainerNumSlots(bag) or 0) do
-            local info = C_Container.GetContainerItemInfo(bag, slot)
-            local name = info and info.hyperlink and info.hyperlink:match("|h%[(.-)%]|h")
-            if name and info.itemID then have[name] = info.itemID end
-        end
-    end
+    local _, have = ScanBags()
     for _, name in ipairs(FOODS) do
         if have[name] then return { name = name, id = have[name] } end
     end
