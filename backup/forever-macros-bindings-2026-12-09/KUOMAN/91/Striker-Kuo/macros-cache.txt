@@ -1,0 +1,76 @@
+VER 3 0100000000000007 "Aimed" "135130"
+#showtooltip Aimed Shot
+/cast !Auto Shot
+/cast Aimed Shot
+/cast Claw
+END
+VER 3 0100000000000003 "Arcane" "132218"
+#showtooltip Arcane Shot
+/cast !Auto Shot
+/cast Arcane Shot
+/cast Claw
+END
+VER 3 0100000000000005 "CallHeal" "132163"
+#showtooltip Mend Pet
+/cast [mod:shift] Revive Pet; [@pet,exists] Mend Pet; Call Pet
+END
+VER 3 010000000000000E "Cheetah" "132242"
+#showtooltip Aspect of the Cheetah
+/cancelaura Aspect of the Cheetah
+/cast [mod:shift] Aspect of the Pack; Aspect of the Cheetah
+END
+VER 3 010000000000000B "Exp/Immo" "135826"
+#showtooltip [mod:shift] Immolation Trap; Explosive Trap
+/cast [mod:shift] Immolation Trap; Explosive Trap
+END
+VER 3 010000000000000D "Feign/Pet" "132293"
+#showtooltip Feign Death
+/petpassive
+/petfollow
+/stopattack
+/stopcasting
+/cast [combat] Feign Death
+END
+VER 3 0100000000000012 "Firbird" "237554"
+/tar Greater Firbird
+END
+VER 3 010000000000000A "Hawk" "136076"
+#showtooltip Aspect of the Hawk
+/cast [mod:shift] Aspect of the Monkey; Aspect of the Hawk
+END
+VER 3 010000000000000C "Hawk/Claw" "132158"
+#showtooltip Summon Hawk
+/cast Summon Hawk
+/cast Claw
+END
+VER 3 0100000000000004 "Hunt/Pet" "132212"
+#showtooltip Hunter's Mark
+/cast Hunter's Mark
+END
+VER 3 0100000000000011 "Lord Angler" "4746985"
+/tar Lord Angler
+END
+VER 3 0100000000000006 "Multi" "132330"
+#showtooltip Multi-Shot
+/cast !Auto Shot
+/cast Multi-Shot
+END
+VER 3 0100000000000001 "Raptor" "132223"
+#showtooltip [mod:shift] Wing Clip; [mod:ctrl] Mongoose Bite; Raptor Strike
+/cast [mod:shift] Wing Clip
+/cast [nomod] Mongoose Bite
+/cast [nomod] Raptor Strike
+END
+VER 3 0100000000000002 "Serpent" "132169"
+#showtooltip Scorpid Sting
+/cast !Auto Shot
+/cast Scorpid Sting
+END
+VER 3 010000000000000F "Speed" "1029585"
+/run mainSpeed, offSpeed = UnitAttackSpeed("target") print(format("%s: attack speed = %.2f", GetUnitName("target"), mainSpeed))
+END
+VER 3 0100000000000009 "Trap" "135834"
+#showtooltip [mod:shift] Frost Trap; Freezing Trap
+/petautocastoff Swipe
+/cast [@cursor,mod:shift] Frost Trap; [@cursor] Freezing Trap
+END

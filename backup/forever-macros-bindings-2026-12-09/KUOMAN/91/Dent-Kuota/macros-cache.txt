@@ -1,0 +1,11 @@
+VER 3 0100000000000001 "Charge/Rend" "132155"
+#showtooltip Charge
+/startattack
+/cast Charge
+/cast Rend
+END
+VER 3 0100000000000002 "Heroic Shout" "132282"
+#showtooltip
+/startattack
+/cast [nobuff:"Battle Shout"] Battle Shout; Heroic Strike
+END

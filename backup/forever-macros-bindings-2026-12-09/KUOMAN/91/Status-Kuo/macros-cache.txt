@@ -1,0 +1,26 @@
+VER 3 0100000000000002 "Armor" "1321255"
+#showtooltip Frost Armor
+/cast [nobuff:Frost Armor] Frost Armor
+/cast [nobuff:Arcane Intellect] Arcane Intellect
+END
+VER 3 0100000000000001 "Fire" "135812"
+#showtooltip Fireball
+/targetenemy [noharm,nodead]
+/cast Fireball
+END
+VER 3 0100000000000004 "Frost/Fire" "135846"
+#showtooltip
+/targetenemy [noharm,nodead]
+/cast Frostbolt
+END
+VER 3 0100000000000003 "Wand" "132488"
+#showtooltip Shoot
+/targetenemy [noharm,nodead]
+/cast !Shoot
+END
+VER 3 0100000000000005 "Water" "132793"
+#showtooltip
+/cast [mod:shift] Conjure Water
+/use Conjured Water
+/cast Conjure Water
+END

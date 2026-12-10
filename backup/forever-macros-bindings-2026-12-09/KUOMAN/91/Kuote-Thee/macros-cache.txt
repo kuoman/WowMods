@@ -1,0 +1,16 @@
+VER 3 0100000000000002 "Assist Kijr" "3528306"
+END
+VER 3 0100000000000003 "Earth Shock" "136026"
+#showtooltip Earth Shock
+/startattack
+/cast [mod:shift] Frost Shock; [mod:ctrl] Flame Shock; Earth Shock
+END
+VER 3 0100000000000004 "Flame" "135813"
+#showtooltip Flame Shock
+/startattack
+/cast Flame Shock
+END
+VER 3 0100000000000001 "Healing Wave" "136052"
+#showtooltip Healing Wave
+/cast [@mouseover,help,nodead][@target,help,nodead][@player] Healing Wave
+END

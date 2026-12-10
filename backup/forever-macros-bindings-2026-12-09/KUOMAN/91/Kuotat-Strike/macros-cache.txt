@@ -1,0 +1,39 @@
+VER 3 0100000000000006 "Agony" "136139"
+#showtooltip Bane of Agony
+/petattack [mod:shift,harm,nodead]
+/cast [harm,nodead] Bane of Agony
+END
+VER 3 0100000000000007 "Attack/Shoot" "132367"
+#showtooltip Shoot
+/cast [nomod,harm,nodead] !Shoot
+/startattack [mod:shift,harm,nodead]
+END
+VER 3 0100000000000003 "Corrupt" "136118"
+#showtooltip Corruption
+/petattack [mod:shift,harm,nodead]
+/cast [harm,nodead] Corruption
+END
+VER 3 0100000000000008 "Drain" "136169"
+#showtooltip Drain Life
+/cast [mod:shift,harm] Drain Mana; [harm] Drain Life
+END
+VER 3 0100000000000002 "Immolate" "135817"
+#showtooltip Immolate
+/petattack [mod:shift,harm,nodead]
+/cast [harm,nodead] Immolate
+END
+VER 3 0100000000000005 "Reckless" "136225"
+#showtooltip Curse of Recklessness
+/petattack [mod:shift,harm,nodead]
+/cast [harm,nodead] Curse of Recklessness
+END
+VER 3 0100000000000001 "Shadow" "136197"
+#showtooltip Shadow Bolt
+/petattack
+/cast Shadow Bolt
+END
+VER 3 0100000000000004 "Weak" "136138"
+#showtooltip Curse of Weakness
+/petattack [harm]
+/cast [mod:shift,harm] Curse of Recklessness; [harm] Curse of Weakness
+END

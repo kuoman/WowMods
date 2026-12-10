@@ -1,0 +1,46 @@
+VER 3 0000000000000008 "Arbor" "1723702"
+/target Arbor
+END
+VER 3 0000000000000003 "Assist" "4630458"
+/assist
+END
+VER 3 0000000000000002 "Attack" "135641"
+#showtooltip
+/startattack
+/petattack [mod:shift]
+END
+VER 3 0000000000000004 "Bolt" "136048"
+#showtooltip Lightning Bolt
+/targetenemy [noharm][dead]
+/startattack
+/cast Lightning Bolt
+END
+VER 3 0000000000000001 "Decursive" "INV_MISC_QUESTIONMARK"
+/script DecursiveRootTable.Dcr:Println('No spell available')
+END
+VER 3 0000000000000007 "EnhanceQoLBandageMacro" "INV_Misc_QuestionMark"
+#showtooltip
+END
+VER 3 0000000000000005 "EnhanceQoLDrinkMacro" "INV_Misc_QuestionMark"
+#showtooltip
+/use [combat] item:6149
+/use [nocombat] item:8766
+/use [nocombat] item:8952
+END
+VER 3 0000000000000006 "EnhanceQoLHealthMacro" "INV_Misc_QuestionMark"
+#showtooltip
+/use [nocombat] item:8952
+/castsequence [combat] reset=combat item:3928
+END
+VER 3 000000000000000A "Flesh" "237132"
+/target Flesh
+END
+VER 3 0000000000000009 "Hay" "4034842"
+/target Hay
+END
+VER 3 000000000000000C "RS_MACRO" "667492"
+END
+VER 3 000000000000000B "Wand" "135473"
+#showtooltip Shoot
+/cast Shoot
+END

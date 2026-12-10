@@ -1,0 +1,6 @@
+VER 3 0100000000000001 "Right" "132325"
+#showtooltip Seal of Righteousness
+/targetenemy [noharm,nodead]
+/cast Seal of Righteousness
+/startattack
+END

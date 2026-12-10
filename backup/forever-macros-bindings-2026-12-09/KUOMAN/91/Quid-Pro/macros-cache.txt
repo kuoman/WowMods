@@ -1,0 +1,11 @@
+VER 3 0100000000000002 "Evis" "132292"
+#showtooltip Eviscerate
+/targetenemy [noharm,nodead]
+/startattack
+/cast Eviscerate
+END
+VER 3 0100000000000001 "Sinister" "136189"
+#showtooltip Sinister Strike
+/startattack [combat]
+/cast Sinister Strike
+END
