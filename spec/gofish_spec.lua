@@ -181,8 +181,20 @@ end
 
 -- load the addon and run the events the game would deliver at login
 local eventFrame
+-- run the addon's files in .toc order, sharing one namespace table, like the game does
+local function loadAddon()
+    local ns = {}
+    for line in io.lines("addons/GoFish/GoFish.toc") do
+        line = line:gsub("%s+$", "")
+        if line ~= "" and not line:find("^#") then
+            local chunk = assert(loadfile("addons/GoFish/" .. line))
+            chunk("GoFish", ns)
+        end
+    end
+end
+
 local function boot()
-    wow.load("addons/GoFish/GoFish.lua")
+    loadAddon()
     for _, f in ipairs(wow.frames) do
         if f.events.ADDON_LOADED then eventFrame = f end
     end

@@ -5,7 +5,8 @@
 -- Shift-drag to move. /gf for options.
 -- Minimap icon: left-click shows/hides all of the above, right-click or shift-click opens options.
 
-local ADDON = "GoFish"
+local ADDON, ns = ...
+local Data = ns.Data
 local MAINHAND, OFFHAND = 16, 17
 
 local db
@@ -179,38 +180,7 @@ function Compat.OpenOptionsPanel(handle, panel)
     return false
 end
 
----------------------------------------------------------------------------
--- Zone fishing requirements: the skill at which fish stop getting away.
--- Taken from WoW Forever's own fishing spot data (wowf.io fishing spots page),
--- checked Nov 2026. A few zones may still be off, so you can correct any zone
--- with  /gf req <number>  while standing in it.
----------------------------------------------------------------------------
-local ZONE_REQ = {}
-do
-    local groups = {
-        [25]  = { "Dun Morogh", "Durotar", "Elwynn Forest", "Mulgore", "Teldrassil", "Tirisfal Glades" },
-        [75]  = { "Loch Modan", "Westfall", "Silverpine Forest", "Undercity", "Stormwind City", "Stormwind",
-                  "Ironforge", "The Barrens", "Northern Barrens", "Darkshore", "Orgrimmar", "Thunder Bluff",
-                  "Darnassus", "Blackfathom Deeps", "The Deadmines", "Wailing Caverns", "Southern Barrens" },
-        [150] = { "Duskwood", "Wetlands", "Redridge Mountains", "Hillsbrad Foothills", "Ashenvale",
-                  "Stonetalon Mountains" },
-        [225] = { "Swamp of Sorrows", "Stranglethorn Vale", "Northern Stranglethorn", "Cape of Stranglethorn",
-                  "Alterac Mountains", "Arathi Highlands", "Dustwallow Marsh", "Thousand Needles", "Desolace",
-                  "Scarlet Monastery" },
-        [300] = { "Western Plaguelands", "The Hinterlands", "Hinterlands", "Azshara", "Feralas", "Felwood",
-                  "Tanaris", "Un'Goro Crater", "Moonglade", "Badlands", "Blasted Lands", "Searing Gorge",
-                  "Temple of Atal'Hakkar", "Dire Maul", "Scholomance", "Stratholme" },
-        [425] = { "Deadwind Pass", "Burning Steppes", "Eastern Plaguelands", "Winterspring", "Silithus" },
-    }
-    for need, zones in pairs(groups) do
-        for _, z in ipairs(zones) do ZONE_REQ[z] = need end
-    end
-end
-local SUBZONE_REQ = {
-    ["Stranglethorn Vale"] = { ["Jaguero Isle"] = 300 },
-    ["Feralas"] = { ["Jademir Lake"] = 425 },
-    ["Azshara"] = { ["Hetaera's Clutch"] = 425, ["Bay of Storms"] = 425, ["Scalebeard's Cave"] = 425 },
-}
+local ZONE_REQ, SUBZONE_REQ = Data.ZONE_REQ, Data.SUBZONE_REQ
 
 local function ZoneReq(zone, sub)
     if not zone then return nil end
@@ -327,10 +297,6 @@ local function UpdateAutoLoot()
     end
 end
 
--- Spell names are translated by the game client, so never hardcode "Fishing":
--- ask the client for the name of the Fishing spell (id 7620) instead.
-local FISHING_SPELL_IDS = { 7620, 7731, 7732, 18248, 33095, 51294 }
-
 local function FishingSpellName()
     return Compat.SpellName(7620) or "Fishing"
 end
@@ -341,7 +307,7 @@ end
 
 -- true / false, or nil when the client gives us no way to tell
 local function FishingKnown()
-    for _, id in ipairs(FISHING_SPELL_IDS) do
+    for _, id in ipairs(Data.FISHING_SPELL_IDS) do
         local known = Compat.IsSpellKnown(id)
         if known == nil then return nil end
         if known then return true end
@@ -379,10 +345,7 @@ local zoneText = btn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 zoneText:SetPoint("BOTTOM", skillText, "TOP", 0, 2)
 zoneText:Hide()
 
-local RANKS = {
-    { 75, "Apprentice" }, { 150, "Journeyman" }, { 225, "Expert" }, { 300, "Artisan" },
-    { 375, "Master" }, { 450, "Grand Master" }, { 525, "Illustrious" }, { 600, "Zen Master" },
-}
+local RANKS = Data.RANKS
 
 local function RankName(maxSkill)
     for _, r in ipairs(RANKS) do
@@ -426,19 +389,11 @@ end
 -- Lures: if you carry one and none is on the pole, the button applies it
 -- (one click), then the next click casts. Best lure your skill allows.
 ---------------------------------------------------------------------------
-local LURES = {   -- best first; matched by item ID so it works on any client language
-    { id = 6533, name = "Aquadynamic Fish Attractor", min = 100 },
-    { id = 6532, name = "Bright Baubles",             min = 100 },
-    { id = 7307, name = "Flesh Eating Worm",          min = 100 },
-    { id = 6530, name = "Nightcrawlers",              min = 50 },
-    { id = 6811, name = "Aquadynamic Fish Lens",      min = 50 },
-    { id = 6529, name = "Shiny Bauble",               min = 1 },
-}
 
 local function FindLure()
     local skill = Compat.FishingSkill() or 0
     local have = Bags()
-    for _, l in ipairs(LURES) do
+    for _, l in ipairs(Data.LURES) do
         if have[l.id] and skill >= l.min then
             return { name = Compat.ItemName(l.id) or l.name, id = l.id }
         end
@@ -459,16 +414,12 @@ local LureConsumable = Consumable{
 -- first listed food found in your bags (one click), then the next click casts.
 -- Foods are matched by item name (English client); the buff by its name too.
 ---------------------------------------------------------------------------
-local FOODS = { "Filet of Redgill", "Rockscale Cod" }   -- best first
-local WELL_FED = "Well Fed"
-local EATING = "Food"   -- the buff you have while sitting and eating (English client)
-
-local function HasWellFed() return Compat.HasPlayerBuff(WELL_FED) end
-local function IsEating() return Compat.HasPlayerBuff(EATING) end
+local function HasWellFed() return Compat.HasPlayerBuff(Data.WELL_FED) end
+local function IsEating() return Compat.HasPlayerBuff(Data.EATING) end
 
 local function FindFood()
     local _, have = Bags()
-    for _, name in ipairs(FOODS) do
+    for _, name in ipairs(Data.FOODS) do
         if have[name] then return { name = name, id = have[name] } end
     end
 end
@@ -614,15 +565,13 @@ end)
 -- "interact with target" key, which hooks and loots the bobber. Needs a key:
 -- /gf key F. Also: optional fishing sound boost (/gf sound), off by default.
 ---------------------------------------------------------------------------
-local FISHING_IDS = { [7620] = true, [7731] = true, [7732] = true,
-                      [18248] = true, [33095] = true, [51294] = true }
 local fishing = false
 local pendingBinding = false
 local savedCV            -- original settings, restored when the line comes in
 
 local function IsFishingChannel()
     local name, spellID = Compat.PlayerChannel()
-    return (spellID and FISHING_IDS[spellID]) or (name and name == Compat.SpellName(7620)) or false
+    return (spellID and Data.FISHING_SPELL_SET[spellID]) or (name and name == Compat.SpellName(7620)) or false
 end
 
 local function ApplyBinding()
