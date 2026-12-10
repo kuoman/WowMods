@@ -286,6 +286,54 @@ local function PendingLure()
     return FindLure()
 end
 
+---------------------------------------------------------------------------
+-- Food: with the pole equipped and no "Well Fed" buff, the button eats the
+-- first listed food found in your bags (one click), then the next click casts.
+-- Foods are matched by item name (English client); the buff by its name too.
+---------------------------------------------------------------------------
+local FOODS = { "Filet of Redgill", "Rockscale Cod" }   -- best first
+local WELL_FED = "Well Fed"
+local lastFoodClick = 0
+
+local function HasWellFed()
+    for i = 1, 40 do
+        local name
+        if C_UnitAuras and C_UnitAuras.GetAuraDataByIndex then
+            local a = C_UnitAuras.GetAuraDataByIndex("player", i, "HELPFUL")
+            if not a then return false end
+            name = a.name
+        else
+            name = UnitBuff("player", i)
+            if not name then return false end
+        end
+        if name == WELL_FED then return true end
+    end
+    return false
+end
+
+local function FindFood()
+    local have = {}   -- item name -> item ID, from your bags
+    local lastBag = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4
+    for bag = 0, lastBag do
+        for slot = 1, (C_Container.GetContainerNumSlots(bag) or 0) do
+            local info = C_Container.GetContainerItemInfo(bag, slot)
+            local name = info and info.hyperlink and info.hyperlink:match("|h%[(.-)%]|h")
+            if name and info.itemID then have[name] = info.itemID end
+        end
+    end
+    for _, name in ipairs(FOODS) do
+        if have[name] then return { name = name, id = have[name] } end
+    end
+end
+
+-- Food to eat right now, or nil (rod not equipped / already fed / none in bags).
+local function PendingFood()
+    if not db or db.noFood or not RodEquipped() then return nil end
+    if GetTime() - lastFoodClick < 8 then return nil end   -- just ate, the buff takes a moment
+    if HasWellFed() then return nil end
+    return FindFood()
+end
+
 local function UpdateCounter()
     if not db or not RodEquipped() then
         counter:Hide()
@@ -328,7 +376,7 @@ end
 
 local function UpdateLabel()
     if RodEquipped() then
-        btn:SetText(PendingLure() and "Apply lure!" or "Cast line!")
+        btn:SetText(PendingFood() and "Eat food!" or PendingLure() and "Apply lure!" or "Cast line!")
     else
         btn:SetText("Go Fish!")
     end
@@ -376,8 +424,13 @@ btn:SetScript("PreClick", function(self, button, down)
         if FishingKnown() == false then
             Print("You haven't learned Fishing yet - visit a fishing trainer first.")
         end
-        local lure = PendingLure()
-        if lure then
+        local food = PendingFood()
+        local lure = (not food) and PendingLure() or nil
+        if food then
+            self:SetAttribute("macrotext1", "/use item:" .. food.id)
+            lastFoodClick = GetTime()
+            Print("Eating " .. food.name .. " - stand still, then click again.")
+        elseif lure then
             -- use the lure, then click it onto the main-hand pole
             self:SetAttribute("macrotext1", "/use item:" .. lure.id .. "\n/use 16")
             lastLureClick = GetTime()
@@ -907,6 +960,11 @@ local optLure = MakeCheck("GoFishOptLure", "Apply lures automatically", -196, fu
     db.noLure = (not on) or nil
     UpdateLabel()
 end)
+local optFood = MakeCheck("GoFishOptFood", "Eat Food", -292, function(on)
+    if not db then return end
+    db.noFood = (not on) or nil
+    UpdateLabel()
+end)
 local optLoot = MakeCheck("GoFishOptLoot", "Auto-loot while fishing", -228, function(on)
     if not db then return end
     db.noAutoLoot = (not on) or nil
@@ -919,7 +977,7 @@ end)
 
 local resetPos = CreateFrame("Button", "GoFishOptResetPos", panel, "UIPanelButtonTemplate")
 resetPos:SetSize(170, 24)
-resetPos:SetPoint("TOPLEFT", panel, "TOPLEFT", 20, -306)
+resetPos:SetPoint("TOPLEFT", panel, "TOPLEFT", 20, -336)
 resetPos:SetText("Reset button position")
 resetPos:SetScript("OnClick", function()
     if InCombatLockdown() then Print("Can't move the button in combat.") return end
@@ -937,12 +995,12 @@ openLog:SetScript("OnClick", function()
 end)
 
 local warn = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-warn:SetPoint("TOPLEFT", panel, "TOPLEFT", 20, -346)
+warn:SetPoint("TOPLEFT", panel, "TOPLEFT", 20, -376)
 warn:SetWidth(520)
 warn:SetJustifyH("LEFT")
 warn:SetTextColor(1, 0.6, 0.2)
 local note = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-note:SetPoint("TOPLEFT", panel, "TOPLEFT", 20, -392)
+note:SetPoint("TOPLEFT", panel, "TOPLEFT", 20, -422)
 note:SetWidth(520)
 note:SetJustifyH("LEFT")
 note:SetText("With the button hidden you can still fish using the Easy mode key, or a macro / keybind with:  /click GoFishButton")
@@ -961,6 +1019,7 @@ RefreshOptions = function()
     optShow:SetChecked(not db.hidden)
     optEasy:SetChecked(db.easy and true or false)
     optLure:SetChecked(not db.noLure)
+    optFood:SetChecked(not db.noFood)
     optLoot:SetChecked(not db.noAutoLoot)
     optSound:SetChecked(db.sound and true or false)
     keyBtn:SetText(listening and "Press a key..." or KeyText())
@@ -1167,7 +1226,7 @@ ev:SetScript("OnEvent", function(_, event, arg1)
         CreateMinimapButton()
         if db and db.cv then SetFishingCVars(false) end   -- settings left over from a crash/logout
         ApplyBinding()
-        C_Timer.NewTicker(10, UpdateCounter)  -- keeps the /hr figure fresh
+        C_Timer.NewTicker(10, UpdateLabel)  -- keeps the /hr figure and the food prompt fresh
     elseif event == "UNIT_SPELLCAST_CHANNEL_START" then
         OnChannelStart()
     elseif event == "UNIT_SPELLCAST_CHANNEL_STOP" then
@@ -1210,6 +1269,10 @@ SlashCmdList["GOFISH"] = function(msg)
         db.noLure = not db.noLure
         UpdateLabel()
         Print("Auto-apply lure: " .. (db.noLure and "OFF" or "ON"))
+    elseif msg == "food" then
+        db.noFood = not db.noFood
+        UpdateLabel()
+        Print("Auto-eat food: " .. (db.noFood and "OFF" or "ON"))
     elseif msg == "debug" then
         local _, _, _, toc = GetBuildInfo()
         local known = FishingKnown()
@@ -1221,6 +1284,9 @@ SlashCmdList["GOFISH"] = function(msg)
             .. ", in combat: " .. tostring(InCombatLockdown()))
         local lure = FindLure()
         Print("lure in bags: " .. (lure and lure.name or "none") .. ", lure on pole: " .. tostring((GetWeaponEnchantInfo and (GetWeaponEnchantInfo())) or false))
+        local food = FindFood()
+        Print("food in bags: " .. (food and (food.name .. " (id " .. food.id .. ")") or "none")
+            .. ", Well Fed buff: " .. tostring(HasWellFed()) .. ", auto-eat: " .. (db.noFood and "OFF" or "ON"))
         Print("button: " .. tostring((btn:GetText())) .. ", click does: " .. tostring((btn:GetAttribute("type1"))) .. " " .. tostring((btn:GetAttribute("macrotext1"))))
         local okk, alk = pcall(GetModifiedClick, "AUTOLOOTTOGGLE")
         Print("auto-loot: addon " .. (db.noAutoLoot and "OFF" or "ON") .. ", game setting " .. tostring((GetCVar and (GetCVar("autoLootDefault"))) or "?")
@@ -1283,7 +1349,7 @@ SlashCmdList["GOFISH"] = function(msg)
         local _, _, _, toc = GetBuildInfo()
         Print("Client interface number: " .. tostring(toc))
     else
-        Print("/gf (options window) | easy | key <KEY> | sound | debug | lure | req <n> | log | autoloot | clearlog | show | hide | stats | restore | reset | version")
+        Print("/gf (options window) | easy | key <KEY> | sound | debug | lure | food | req <n> | log | autoloot | clearlog | show | hide | stats | restore | reset | version")
         Print("Macro/keybind: /clickGoFishButton")
     end
 end
