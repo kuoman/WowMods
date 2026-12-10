@@ -22,13 +22,29 @@ end
 
 local function decorate(f)
     f.attrs = {}
+    function f:Show()
+        local was = self.shown
+        self.shown = true
+        if not was and self.scripts.OnShow then self.scripts.OnShow(self) end
+    end
+    function f:Hide()
+        local was = self.shown
+        self.shown = false
+        if was and self.scripts.OnHide then self.scripts.OnHide(self) end
+    end
+    function f:SetShown(on) if on then self:Show() else self:Hide() end end
     function f:SetAttribute(k, v) self.attrs[k] = v end
     function f:GetAttribute(k) return self.attrs[k] end
     function f:SetText(t) self.text = t end
     function f:GetText() return self.text end
     function f:SetChecked(v) self.checked = v end
-    function f:GetChecked() return self.checked end
-    function f:CreateFontString() return fontString() end
+    function f:GetChecked() return rawget(self, "checked") end   -- nil when unchecked, like the game
+    f.fontStrings = {}
+    function f:CreateFontString()
+        local fs = fontString()
+        self.fontStrings[#self.fontStrings + 1] = fs
+        return fs
+    end
     f.Text = fontString()   -- CheckButton label
     return f
 end
@@ -52,7 +68,11 @@ local function installClient()
     world.loot = nil       -- { fishing=true, items={ {id=, name=, qty=} } }
 
     local inner = _G.CreateFrame
-    _G.CreateFrame = function(...) return decorate(inner(...)) end
+    _G.CreateFrame = function(kind, name, parent, ...)
+        local f = decorate(inner(kind, name, parent, ...))
+        f.kind, f.parent = kind, parent
+        return f
+    end
 
     _G.tinsert = table.insert
     _G.UISpecialFrames = {}
@@ -113,13 +133,24 @@ local function installClient()
     _G.GetZoneText = function() return world.zone end
     _G.GetSubZoneText = function() return world.subzone end
     _G.IsPlayerSpell = function() return true end
-    _G.GetCVar = function() return nil end
-    _G.SetCVar = function() end
-    _G.ClearOverrideBindings = function() end
-    _G.SetOverrideBinding = function() end
-    _G.SetOverrideBindingClick = function() end
-    _G.IsShiftKeyDown = function() return false end
     _G.IsFishingLoot = function() return world.loot and world.loot.fishing or false end
+    world.channel = nil           -- spell ID of the channel the player is casting
+    world.cvars, world.cvarSets = {}, {}
+    world.bindings = {}           -- last override binding: { key=, action=, click= }
+    world.keys = { shift = false, ctrl = false, alt = false }
+    _G.UnitChannelInfo = function()
+        if not world.channel then return nil end
+        return world.channel == 7620 and "Fishing" or "Some Other Channel", nil, nil, nil, nil, nil, nil, world.channel
+    end
+    _G.GetCVar = function(n) return world.cvars[n] end
+    _G.SetCVar = function(n, v) world.cvars[n] = tostring(v); world.cvarSets[#world.cvarSets + 1] = { n, v } end
+    _G.ClearOverrideBindings = function() world.bindings = {} end
+    _G.SetOverrideBinding = function(_, _, key, action) world.bindings = { key = key, action = action } end
+    _G.SetOverrideBindingClick = function(_, _, key, name, button) world.bindings = { key = key, click = name, button = button } end
+    _G.IsShiftKeyDown = function() return world.keys.shift end
+    _G.IsControlKeyDown = function() return world.keys.ctrl end
+    _G.IsAltKeyDown = function() return world.keys.alt end
+    _G.GetBuildInfo = function() return "1.16.0", "1", "Jan 1 2026", 16001 end
     _G.GetNumLootItems = function() return world.loot and #world.loot.items or 0 end
     _G.GetLootSlotLink = function(i)
         local it = world.loot.items[i]
@@ -497,7 +528,7 @@ describe("GoFish", function()
             fire("LOOT_READY")
         end
 
-        it("counts a catch and logs it by zone and sub-zone", function()
+        it("counts a catch and the items in it", function()
             equipRod()
             fire = boot()
             catch(6291, "Raw Brilliant Smallfish", 2)
@@ -505,7 +536,6 @@ describe("GoFish", function()
             assert.are.equal(1, db.catches)
             assert.are.equal(1, db.session)
             assert.are.equal(2, db.items["Raw Brilliant Smallfish"])
-            assert.are.equal(2, db.log["Elwynn Forest"]["Goldshire"]["Raw Brilliant Smallfish"])
         end)
 
         it("ignores loot that did not come from fishing", function()
@@ -522,12 +552,6 @@ describe("GoFish", function()
             assert.are.equal(1, _G.GoFishDB.session)
         end)
 
-        it("files catches from open water under (open area)", function()
-            fire = boot()
-            world.subzone = ""
-            catch(6291, "Raw Brilliant Smallfish")
-            assert.are.equal(1, _G.GoFishDB.log["Elwynn Forest"]["(open area)"]["Raw Brilliant Smallfish"])
-        end)
     end)
 
     describe("slash commands", function()
@@ -550,6 +574,333 @@ describe("GoFish", function()
             fire = boot()
             slash("nonsense")
             assert.is_true(wow.printed("/click GoFishButton"))
+        end)
+    end)
+
+    ---------------------------------------------------------------------
+    -- The panels and buttons: options, minimap button, easy mode, auto-loot
+    ---------------------------------------------------------------------
+    local function press(frame, name, ...) frame.scripts[name](frame, ...) end
+    local function tick(cb, on) cb:SetChecked(on); press(cb, "OnClick") end
+
+    describe("options panel", function()
+
+        it("shows the saved settings", function()
+            fire = boot()
+            _G.GoFishDB.noLure = true
+            _G.GoFishDB.easy = true
+            press(_G.GoFishOptions, "OnShow")
+            assert.is_false(_G.GoFishOptLure:GetChecked())
+            assert.is_true(_G.GoFishOptEasy:GetChecked())
+            assert.is_true(_G.GoFishOptFood:GetChecked())
+            assert.is_true(_G.GoFishOptShow:GetChecked())
+        end)
+
+        it("saves what the checkboxes change", function()
+            fire = boot()
+            tick(_G.GoFishOptLure, false)
+            tick(_G.GoFishOptFood, false)
+            tick(_G.GoFishOptLoot, false)
+            tick(_G.GoFishOptSound, true)
+            local db = _G.GoFishDB
+            assert.is_true(db.noLure)
+            assert.is_true(db.noFood)
+            assert.is_true(db.noAutoLoot)
+            assert.is_true(db.sound)
+            tick(_G.GoFishOptLure, true)
+            assert.is_nil(db.noLure)
+        end)
+
+        it("hides and shows the button", function()
+            fire = boot()
+            tick(_G.GoFishOptShow, false)
+            assert.is_false(button():IsShown())
+            tick(_G.GoFishOptShow, true)
+            assert.is_true(button():IsShown())
+        end)
+
+        local function panelText(pattern)
+            for _, fs in ipairs(_G.GoFishOptions.fontStrings) do
+                if fs.text and fs.text:find(pattern, 1, true) then return true end
+            end
+            return false
+        end
+
+        it("warns when there is no way left to cast", function()
+            fire = boot()
+            tick(_G.GoFishOptShow, false)
+            press(_G.GoFishOptions, "OnShow")
+            assert.is_true(panelText("no way to cast"))
+        end)
+
+        it("warns when Easy mode has no key, and stops once it has one", function()
+            fire = boot()
+            slash("easy")
+            press(_G.GoFishOptions, "OnShow")
+            assert.is_true(panelText("no key is set"))
+            slash("key F")
+            press(_G.GoFishOptions, "OnShow")
+            assert.is_false(panelText("no key is set"))
+        end)
+
+        it("captures a key for Easy mode", function()
+            fire = boot()
+            press(_G.GoFishOptKey, "OnClick")
+            press(_G.GoFishOptKey, "OnKeyDown", "F")
+            assert.are.equal("F", _G.GoFishDB.key)
+            assert.is_true(wow.printed("Easy mode key set to F"))
+        end)
+
+        it("captures a key with a modifier, and ignores a bare modifier", function()
+            fire = boot()
+            press(_G.GoFishOptKey, "OnClick")
+            press(_G.GoFishOptKey, "OnKeyDown", "LSHIFT")
+            assert.is_nil(_G.GoFishDB.key)
+            world.keys.shift = true
+            press(_G.GoFishOptKey, "OnKeyDown", "F")
+            assert.are.equal("SHIFT-F", _G.GoFishDB.key)
+        end)
+
+        it("captures a mouse button, and Escape cancels", function()
+            fire = boot()
+            press(_G.GoFishOptKey, "OnClick")
+            press(_G.GoFishOptKey, "OnMouseDown", "Button4")
+            assert.are.equal("BUTTON4", _G.GoFishDB.key)
+            press(_G.GoFishOptKey, "OnClick")
+            press(_G.GoFishOptKey, "OnKeyDown", "ESCAPE")
+            assert.are.equal("BUTTON4", _G.GoFishDB.key)
+        end)
+
+        it("clears the key", function()
+            fire = boot()
+            slash("key G")
+            press(_G.GoFishOptKeyClear, "OnClick")
+            assert.is_nil(_G.GoFishDB.key)
+        end)
+
+        it("resets the button position", function()
+            fire = boot()
+            _G.GoFishDB.pos = { "CENTER", "CENTER", 5, 5 }
+            press(_G.GoFishOptResetPos, "OnClick")
+            assert.is_nil(_G.GoFishDB.pos)
+            assert.is_true(wow.printed("Button position reset"))
+        end)
+    end)
+
+    describe("minimap button", function()
+
+        it("hides and shows the fishing button on left-click", function()
+            fire = boot()
+            press(_G.GoFishMinimapButton, "OnClick", "LeftButton")
+            assert.is_true(_G.GoFishDB.hidden)
+            press(_G.GoFishMinimapButton, "OnClick", "LeftButton")
+            assert.is_nil(_G.GoFishDB.hidden)
+        end)
+
+        it("opens the options on right-click", function()
+            fire = boot()
+            press(_G.GoFishMinimapButton, "OnClick", "RightButton")
+            assert.is_true(wow.printed("options window"))   -- no Settings API in the fake client
+        end)
+
+        it("follows the cursor while dragged and remembers where it was left", function()
+            fire = boot()
+            local b = _G.GoFishMinimapButton
+            world.cursor = { x = 500, y = 600 }       -- straight above the minimap centre
+            press(b, "OnDragStart")
+            b.scripts.OnUpdate(b)
+            press(b, "OnDragStop")
+            assert.is_near(90, _G.GoFishDB.minimapAngle, 0.01)
+            assert.is_nil(b.scripts.OnUpdate)
+        end)
+    end)
+
+    describe("easy mode", function()
+
+        it("binds your key to click the button", function()
+            fire = boot()
+            slash("key F")
+            slash("easy")
+            assert.are.equal("F", world.bindings.key)
+            assert.are.equal("GoFishButton", world.bindings.click)
+        end)
+
+        it("turns the key into hook-and-loot while the line is out, then back", function()
+            fire = boot()
+            slash("key F")
+            slash("easy")
+            world.channel = 7620
+            fire("UNIT_SPELLCAST_CHANNEL_START")
+            assert.are.equal("INTERACTTARGET", world.bindings.action)
+            world.channel = nil
+            fire("UNIT_SPELLCAST_CHANNEL_STOP")
+            assert.are.equal("GoFishButton", world.bindings.click)
+        end)
+
+        it("widens the interact range while fishing and puts your settings back", function()
+            fire = boot()
+            world.cvars.SoftTargetInteractRange = "10"
+            slash("key F")
+            slash("easy")
+            world.channel = 7620
+            fire("UNIT_SPELLCAST_CHANNEL_START")
+            assert.are.equal("30", world.cvars.SoftTargetInteractRange)
+            world.channel = nil
+            fire("UNIT_SPELLCAST_CHANNEL_STOP")
+            world.now = world.now + 2
+            wow.advance(2)
+            assert.are.equal("10", world.cvars.SoftTargetInteractRange)
+        end)
+
+        it("ignores channels that are not fishing", function()
+            fire = boot()
+            slash("key F")
+            slash("easy")
+            world.channel = 12345
+            fire("UNIT_SPELLCAST_CHANNEL_START")
+            assert.are.equal("GoFishButton", world.bindings.click)
+        end)
+
+        it("keeps the Easy checkbox and the option in step", function()
+            fire = boot()
+            tick(_G.GoFishEasyCheck, true)
+            assert.is_true(_G.GoFishDB.easy)
+            assert.is_true(_G.GoFishOptEasy:GetChecked())
+            slash("easy")
+            assert.is_nil(_G.GoFishDB.easy)
+            assert.is_false(_G.GoFishEasyCheck:GetChecked() and true or false)
+        end)
+
+        it("boosts the sound while fishing when asked", function()
+            fire = boot()
+            slash("sound")
+            world.channel = 7620
+            fire("UNIT_SPELLCAST_CHANNEL_START")
+            assert.are.equal("1", world.cvars.Sound_SFXVolume)
+            assert.are.equal("0", world.cvars.Sound_MusicVolume)
+        end)
+
+        it("defers changes made in combat until combat ends", function()
+            fire = boot()
+            world.combat = true
+            slash("key F")
+            slash("easy")
+            assert.is_nil(world.bindings.key)
+            world.combat = false
+            fire("PLAYER_REGEN_ENABLED")
+            assert.are.equal("F", world.bindings.key)
+        end)
+    end)
+
+    describe("auto-loot", function()
+
+        it("turns auto-loot on while the pole is equipped and restores yours", function()
+            world.cvars.autoLootDefault = "0"
+            fire = boot()
+            equipRod()
+            refresh()
+            assert.are.equal("1", world.cvars.autoLootDefault)
+            world.equipped[MAINHAND] = nil
+            refresh()
+            assert.are.equal("0", world.cvars.autoLootDefault)
+        end)
+
+        it("leaves your setting alone when switched off", function()
+            world.cvars.autoLootDefault = "0"
+            fire = boot()
+            slash("autoloot")
+            equipRod()
+            refresh()
+            assert.are.equal("0", world.cvars.autoLootDefault)
+        end)
+    end)
+
+    describe("the rest of the commands", function()
+
+        it("shows and hides the button", function()
+            fire = boot()
+            slash("hide")
+            assert.is_false(button():IsShown())
+            slash("show")
+            assert.is_true(button():IsShown())
+        end)
+
+        it("prints stats and resets them", function()
+            fire = boot()
+            world.loot = { fishing = true, items = { { id = 6291, name = "Raw Brilliant Smallfish", qty = 2 } } }
+            fire("LOOT_READY")
+            slash("stats")
+            assert.is_true(wow.printed("This session: 1 catches"))
+            assert.is_true(wow.printed("2x Raw Brilliant Smallfish"))
+            slash("reset")
+            assert.are.equal(0, _G.GoFishDB.catches)
+        end)
+
+        it("sets and clears the key", function()
+            fire = boot()
+            slash("key shift-f")
+            assert.are.equal("SHIFT-F", _G.GoFishDB.key)
+            slash("key none")
+            assert.is_nil(_G.GoFishDB.key)
+        end)
+
+        it("prints a debug report", function()
+            equipRod()
+            fire = boot()
+            slash("debug")
+            assert.is_true(wow.printed("pole equipped: true"))
+            assert.is_true(wow.printed("Well Fed buff"))
+        end)
+
+        it("prints the interface version", function()
+            fire = boot()
+            slash("version")
+            assert.is_true(wow.printed("Client interface number: 16001"))
+        end)
+
+        it("restores gear from the command", function()
+            fire = boot()
+            slash("restore")
+            assert.is_true(wow.printed("Nothing saved to restore"))
+        end)
+    end)
+
+    describe("text above the button", function()
+
+        local function lines() return button().fontStrings end   -- counter, skill, zone
+
+        it("is hidden until the pole is equipped", function()
+            fire = boot()
+            assert.is_false(lines()[1]:IsShown())
+        end)
+
+        it("shows catches, skill and a verdict for the zone while fishing", function()
+            equipRod()
+            world.fishing = { skill = 50, max = 75, mod = 5 }
+            world.zone = "Elwynn Forest"
+            fire = boot()
+            assert.is_true(lines()[1].text:find("Catches: 0", 1, true) ~= nil)
+            assert.is_true(lines()[2].text:find("Apprentice", 1, true) ~= nil)
+            assert.is_true(lines()[2].text:find("50/75", 1, true) ~= nil)
+            assert.is_true(lines()[2].text:find("(+5)", 1, true) ~= nil)
+            assert.is_true(lines()[3].text:find("skill OK", 1, true) ~= nil)
+        end)
+
+        it("warns when your skill is below what the zone needs", function()
+            equipRod()
+            world.fishing = { skill = 50, max = 75, mod = 0 }
+            world.zone = "Tanaris"
+            fire = boot()
+            assert.is_true(lines()[3].text:find("needs 300", 1, true) ~= nil)
+            assert.is_true(lines()[3].text:find("expect junk", 1, true) ~= nil)
+        end)
+
+        it("counts the session as you catch", function()
+            equipRod()
+            fire = boot()
+            world.loot = { fishing = true, items = { { id = 6291, name = "Raw Brilliant Smallfish", qty = 1 } } }
+            fire("LOOT_READY")
+            assert.is_true(lines()[1].text:find("Catches: 1", 1, true) ~= nil)
         end)
     end)
 end)

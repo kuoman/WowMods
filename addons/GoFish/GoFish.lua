@@ -597,252 +597,10 @@ local function OnChannelStop()
     end
 end
 
----------------------------------------------------------------------------
--- Fishing log window: zone > sub-zone > items. Zone and sub-zone headers
--- collapse/expand on click. Each item is tagged [recipe] (used in a recipe /
--- cooking ingredient), [worth a look] (quest item, bag, green+ quality) or
--- [vendor] (nothing to craft with it).
----------------------------------------------------------------------------
-local logFrame = CreateFrame("Frame", "GoFishLog", UIParent, "BasicFrameTemplateWithInset")
-logFrame:SetSize(520, 460)
-logFrame:SetPoint("CENTER")
-logFrame:SetFrameStrata("DIALOG")
-logFrame:SetMovable(true)
-logFrame:SetClampedToScreen(true)
-logFrame:EnableMouse(true)
-logFrame:RegisterForDrag("LeftButton")
-logFrame:SetScript("OnDragStart", logFrame.StartMoving)
-logFrame:SetScript("OnDragStop", logFrame.StopMovingOrSizing)
-logFrame:Hide()
-tinsert(UISpecialFrames, "GoFishLog")  -- Esc closes it
-
-local logTitle = logFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-logTitle:SetPoint("TOP", 0, -6)
-logTitle:SetText("Fishing Log")
-
-local logScroll = CreateFrame("ScrollFrame", "GoFishLogScroll", logFrame, "UIPanelScrollFrameTemplate")
-logScroll:SetPoint("TOPLEFT", 12, -56)
-logScroll:SetPoint("BOTTOMRIGHT", -32, 12)
-local logContent = CreateFrame("Frame", nil, logScroll)
-logContent:SetSize(470, 10)
-logScroll:SetScrollChild(logContent)
-
-local ROW_H = 16
-local rows = {}
-local RefreshLog  -- forward declaration
-
-local function GetRow(i)
-    local r = rows[i]
-    if not r then
-        r = CreateFrame("Button", nil, logContent)
-        r:SetSize(470, ROW_H)
-        r:SetPoint("TOPLEFT", logContent, "TOPLEFT", 0, -(i - 1) * ROW_H)
-        r:SetHighlightTexture("Interface\\Buttons\\UI-Listbox-Highlight2")
-        local hl = r:GetHighlightTexture()
-        if hl then hl:SetAlpha(0.2) end   -- soft hover tint, keeps the row text readable
-        r.text = r:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        r.text:SetPoint("LEFT", 0, 0)
-        r.text:SetJustifyH("LEFT")
-        r.text:SetWordWrap(false)
-        r:SetScript("OnClick", function(self)
-            if self.key and db then
-                db.collapsed[self.key] = not db.collapsed[self.key] or nil
-                RefreshLog()
-            end
-        end)
-        r:SetScript("OnEnter", function(self)
-            if not self.itemID then return end
-            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            local ok = pcall(GameTooltip.SetItemByID, GameTooltip, self.itemID)
-            if not ok then pcall(GameTooltip.SetHyperlink, GameTooltip, "item:" .. self.itemID) end
-            if self.extra then
-                GameTooltip:AddLine(" ")
-                GameTooltip:AddLine(self.extra, 0.6, 0.8, 1)
-            end
-            GameTooltip:Show()
-        end)
-        r:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        rows[i] = r
-    end
-    return r
-end
-
-local function SortedKeys(t)
-    local keys = {}
-    for k in pairs(t) do keys[#keys + 1] = k end
-    table.sort(keys)
-    return keys
-end
-
--- Item metadata (id + quality) is saved when the catch happens.
-local function RecordMeta(name, link)
-    local id = tonumber(link and link:match("item:(%d+)"))
-    if not id then return end
-    db.meta = db.meta or {}
-    local q
-    if C_Item and C_Item.GetItemQualityByID then
-        local ok, v = pcall(C_Item.GetItemQualityByID, id)
-        if ok then q = v end
-    end
-    db.meta[name] = { id = id, q = q }
-end
-
-local function ItemIDFor(name)
-    local meta = db.meta and db.meta[name]
-    if meta and meta.id then return meta.id end
-    local ok, i = pcall(GetInstant, name)
-    return ok and i or nil
-end
-
-local function InvCount(id)
-    if not id then return nil end
-    local fn = (C_Item and C_Item.GetItemCount) or GetItemCount
-    local ok, n = pcall(fn, id)
-    return ok and n or nil
-end
-
--- tiny inline icon (14px) for an item, or "" if we can't tell what it is
-local function IconFor(name)
-    local id = ItemIDFor(name)
-    if not id then return "" end
-    local _, _, _, _, icon = GetInstant(id)
-    if not icon then return "" end
-    return "|T" .. icon .. ":14:14:0:0|t "
-end
-
--- "recipe": a reagent of a recipe we've seen, or a cooking ingredient.
--- "look": not craftable, but a quest item, bag, or green-or-better quality.
--- "vendor": nothing to craft with it.  nil: can't tell.
-local function Classify(name)
-    local meta = db.meta and db.meta[name]
-    local id = meta and meta.id
-    if not id then
-        local ok, i = pcall(GetInstant, name)
-        id = ok and i or nil
-    end
-    if not id then return nil end
-    if db.reagents and db.reagents[id] then return "recipe" end
-    local _, _, _, _, _, classID, subClassID = GetInstant(id)
-    if classID == 7 and subClassID == 8 then return "recipe" end  -- Trade Goods: Cooking
-    -- not craftable, but maybe not junk: quest items, bags, green-or-better quality
-    local q = meta and meta.q
-    if not q and C_Item and C_Item.GetItemQualityByID then
-        local ok, v = pcall(C_Item.GetItemQualityByID, id)
-        if ok then q = v end
-    end
-    if classID == 12 or classID == 1 or (q and q >= 2) then return "look" end
-    return "vendor"
-end
-
-local TAGS = {
-    recipe = "|cff33ff33[recipe]|r",
-    vendor = "|cff888888[vendor]|r",
-    look   = "|cffff9933[worth a look]|r",
-}
-
-local function QualityHex(name)
-    local meta = db.meta and db.meta[name]
-    local q = meta and meta.q
-    local c = q and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q]
-    return (c and c.hex) or "|cffffffff"
-end
-
-RefreshLog = function()
-    if not logFrame:IsShown() or not db then return end
-    db.collapsed = db.collapsed or {}
-    local n = 0
-    local function Add(text, key, itemID, extra)
-        n = n + 1
-        local r = GetRow(n)
-        r.text:SetText(text)
-        r.key = key
-        r.itemID = itemID
-        r.extra = extra
-        r:Show()
-    end
-
-    for _, zone in ipairs(SortedKeys(db.log or {})) do
-        local subs = db.log[zone]
-        local total = 0
-        for _, items in pairs(subs) do
-            for _, c in pairs(items) do total = total + c end
-        end
-        local zkey = "Z:" .. zone
-        local zopen = not db.collapsed[zkey]
-        local zreq = ZoneReq(zone)
-        Add(string.format("%s |cffffd100%s|r  (%d)%s", zopen and "[-]" or "[+]", zone, total,
-            zreq and ("  |cff888888needs " .. zreq .. "|r") or ""), zkey)
-        if zopen then
-            for _, sub in ipairs(SortedKeys(subs)) do
-                local items, stotal = subs[sub], 0
-                for _, c in pairs(items) do stotal = stotal + c end
-                local skey = "S:" .. zone .. "\31" .. sub
-                local sopen = not db.collapsed[skey]
-                Add(string.format("    %s |cff99ccff%s|r  (%d)", sopen and "[-]" or "[+]", sub, stotal), skey)
-                if sopen then
-                    local list = {}
-                    for name, c in pairs(items) do list[#list + 1] = { name, c } end
-                    table.sort(list, function(x, y)
-                        if x[2] ~= y[2] then return x[2] > y[2] end
-                        return x[1] < y[1]
-                    end)
-                    for _, e in ipairs(list) do
-                        local tag = TAGS[Classify(e[1])] or ""
-                        local id = ItemIDFor(e[1])
-                        local inv = InvCount(id)
-                        Add(string.format("            %dx %s %s%s%s|r  %s", e[2],
-                                inv and ("|cff888888(" .. inv .. ")|r") or "",
-                                IconFor(e[1]), QualityHex(e[1]), e[1], tag),
-                            nil, id,
-                            string.format("Caught in %s - %s: %d%s", zone, sub, e[2],
-                                inv and ("\nIn your bags now: " .. inv) or ""))
-                    end
-                end
-            end
-        end
-    end
-    if n == 0 then Add("Nothing caught yet. Go fish!", nil) end
-    for i = n + 1, #rows do rows[i]:Hide() end
-    logContent:SetHeight(n * ROW_H + 4)
-end
-
-local collapseBtn = CreateFrame("Button", nil, logFrame, "UIPanelButtonTemplate")
-collapseBtn:SetSize(100, 22)
-collapseBtn:SetPoint("TOPLEFT", 14, -28)
-collapseBtn:SetText("Collapse all")
-collapseBtn:SetScript("OnClick", function()
-    db.collapsed = {}
-    for zone in pairs(db.log or {}) do db.collapsed["Z:" .. zone] = true end
-    RefreshLog()
-end)
-
-local expandBtn = CreateFrame("Button", nil, logFrame, "UIPanelButtonTemplate")
-expandBtn:SetSize(100, 22)
-expandBtn:SetPoint("LEFT", collapseBtn, "RIGHT", 6, 0)
-expandBtn:SetText("Expand all")
-expandBtn:SetScript("OnClick", function()
-    db.collapsed = {}
-    RefreshLog()
-end)
-
--- Little checkbox next to the button that opens/closes the log.
-local logCheck = CreateFrame("CheckButton", "GoFishLogCheck", btn, "UICheckButtonTemplate")
-logCheck:SetSize(24, 24)
-logCheck:SetPoint("LEFT", btn, "RIGHT", 2, 0)
-do
-    local label = logCheck.Text or _G["GoFishLogCheckText"]
-    if label then label:SetText("Log") end
-end
-logCheck:SetScript("OnClick", function(self)
-    logFrame:SetShown(self:GetChecked())
-end)
-logFrame:SetScript("OnShow", function() logCheck:SetChecked(true); RefreshLog() end)
-logFrame:SetScript("OnHide", function() logCheck:SetChecked(false) end)
-
--- Easy mode checkbox, under the Log one.
+-- Easy mode checkbox, beside the button.
 local easyCheck = CreateFrame("CheckButton", "GoFishEasyCheck", btn, "UICheckButtonTemplate")
 easyCheck:SetSize(24, 24)
-easyCheck:SetPoint("TOPLEFT", logCheck, "BOTTOMLEFT", 0, 4)
+easyCheck:SetPoint("LEFT", btn, "RIGHT", 2, 0)
 do
     local label = easyCheck.Text or _G["GoFishEasyCheckText"]
     if label then label:SetText("Easy") end
@@ -909,7 +667,6 @@ local function ToggleFishingUI()
     if not db then return end
     local show = db.hidden and true or false
     SetButtonShown(show)
-    if not show then logFrame:Hide() end
 end
 
 local function CreateMinimapButton()
@@ -1039,14 +796,6 @@ resetPos:SetScript("OnClick", function()
     btn:SetPoint("CENTER", UIParent, "CENTER", 0, -200)
     Print("Button position reset.")
 end)
-local openLog = CreateFrame("Button", "GoFishOptLog", panel, "UIPanelButtonTemplate")
-openLog:SetSize(170, 24)
-openLog:SetPoint("LEFT", resetPos, "RIGHT", 10, 0)
-openLog:SetText("Open fishing log")
-openLog:SetScript("OnClick", function()
-    if logFrame:IsShown() then logFrame:Hide() else logFrame:Show() end
-end)
-
 local warn = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 warn:SetPoint("TOPLEFT", panel, "TOPLEFT", 20, -376)
 warn:SetWidth(520)
@@ -1161,44 +910,6 @@ OpenOptions = function()
     if not ok then Print("Couldn't open the options window on this client. Use the /gf commands instead (/gf help).") end
 end
 
-local function AddToLog(zone, sub, name, qty)
-    db.log = db.log or {}
-    local z = db.log[zone]
-    if not z then z = {}; db.log[zone] = z end
-    local sz = z[sub]
-    if not sz then sz = {}; z[sub] = sz end
-    sz[name] = (sz[name] or 0) + qty
-end
-
--- Learn which items are recipe reagents whenever a profession window opens.
-local lastScan = 0
-local function ScanRecipes()
-    if not db or GetTime() - lastScan < 3 then return end
-    lastScan = GetTime()
-    db.reagents = db.reagents or {}
-    pcall(function()
-        if C_TradeSkillUI and C_TradeSkillUI.GetAllRecipeIDs and C_TradeSkillUI.GetRecipeSchematic then
-            for _, rid in ipairs(C_TradeSkillUI.GetAllRecipeIDs() or {}) do
-                local schem = C_TradeSkillUI.GetRecipeSchematic(rid, false)
-                for _, slot in ipairs((schem and schem.reagentSlotSchematics) or {}) do
-                    for _, r in ipairs(slot.reagents or {}) do
-                        if r.itemID then db.reagents[r.itemID] = true end
-                    end
-                end
-            end
-        elseif GetNumTradeSkills then  -- older-style profession API
-            for i = 1, GetNumTradeSkills() do
-                for j = 1, (GetTradeSkillNumReagents(i) or 0) do
-                    local link = GetTradeSkillReagentItemLink(i, j)
-                    local id = tonumber(link and link:match("item:(%d+)"))
-                    if id then db.reagents[id] = true end
-                end
-            end
-        end
-    end)
-    RefreshLog()
-end
-
 ---------------------------------------------------------------------------
 -- Catch tracking
 ---------------------------------------------------------------------------
@@ -1215,22 +926,14 @@ local function CountCatch()
     db.catches = (db.catches or 0) + 1
     db.session = (db.session or 0) + 1
     db.items = db.items or {}
-    local zone = GetRealZoneText() or GetZoneText() or "Unknown"
-    local sub = GetSubZoneText()
-    if not sub or sub == "" then sub = "(open area)" end
     for i = 1, (GetNumLootItems() or 0) do
-        local link = GetLootSlotLink(i)
-        local name = ItemNameFromLink(link)
+        local name = ItemNameFromLink(GetLootSlotLink(i))
         if name then
             local ok, _, _, qty = pcall(GetLootSlotInfo, i)
-            qty = (ok and tonumber(qty)) or 1
-            db.items[name] = (db.items[name] or 0) + qty
-            RecordMeta(name, link)
-            AddToLog(zone, sub, name, qty)
+            db.items[name] = (db.items[name] or 0) + ((ok and tonumber(qty)) or 1)
         end
     end
     UpdateCounter()
-    RefreshLog()
 end
 
 local function ShowStats()
@@ -1257,16 +960,13 @@ ev:RegisterEvent("LOOT_READY")
 ev:RegisterEvent("PLAYER_REGEN_ENABLED")
 pcall(ev.RegisterUnitEvent, ev, "UNIT_SPELLCAST_CHANNEL_START", "player")
 pcall(ev.RegisterUnitEvent, ev, "UNIT_SPELLCAST_CHANNEL_STOP", "player")
-for _, e in ipairs({ "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE", "CHAT_MSG_SKILL", "SKILL_LINES_CHANGED",
+for _, e in ipairs({ "CHAT_MSG_SKILL", "SKILL_LINES_CHANGED",
     "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", "BAG_UPDATE_DELAYED", "UNIT_INVENTORY_CHANGED" }) do pcall(ev.RegisterEvent, ev, e) end
 ev:SetScript("OnEvent", function(_, event, arg1)
     if event == "ADDON_LOADED" and arg1 == ADDON then
         GoFishDB = GoFishDB or {}
         db = GoFishDB
         db.session = 0
-        db.log = db.log or {}
-        db.collapsed = db.collapsed or {}
-        db.reagents = db.reagents or {}
     elseif event == "PLAYER_LOGIN" then
         if db and db.pos then
             btn:ClearAllPoints()
@@ -1291,8 +991,6 @@ ev:SetScript("OnEvent", function(_, event, arg1)
     elseif event == "PLAYER_EQUIPMENT_CHANGED" then
         UpdateLabel()
         UpdateAutoLoot()
-    elseif event == "TRADE_SKILL_SHOW" or event == "TRADE_SKILL_LIST_UPDATE" then
-        ScanRecipes()
     elseif event == "ZONE_CHANGED_NEW_AREA" or event == "ZONE_CHANGED" or event == "ZONE_CHANGED_INDOORS" then
         UpdateCounter()
     elseif event == "UNIT_INVENTORY_CHANGED" then
@@ -1300,7 +998,6 @@ ev:SetScript("OnEvent", function(_, event, arg1)
     elseif event == "BAG_UPDATE_DELAYED" then
         bagCache = nil
         UpdateLabel()
-        RefreshLog()  -- keeps the (in-bag) numbers live; does nothing while the log is closed
     elseif event == "CHAT_MSG_SKILL" or event == "SKILL_LINES_CHANGED" then
         C_Timer.After(0.5, UpdateCounter)
     elseif event == "LOOT_READY" then
@@ -1370,12 +1067,6 @@ SlashCmdList["GOFISH"] = function(msg)
         db.noAutoLoot = not db.noAutoLoot
         UpdateAutoLoot()
         Print("Auto-loot while fishing: " .. (db.noAutoLoot and "OFF" or "ON"))
-    elseif msg == "log" then
-        logFrame:SetShown(not logFrame:IsShown())
-    elseif msg == "clearlog" then
-        db.log = {}
-        RefreshLog()
-        Print("Fishing log cleared.")
     elseif msg == "stats" then
         ShowStats()
     elseif msg == "restore" then
@@ -1399,12 +1090,11 @@ SlashCmdList["GOFISH"] = function(msg)
             Print(zone .. " needs " .. tostring(ZoneReq(zone, GetSubZoneText())) .. "  (/gf req <number> to correct it, /gf req clear)")
         end
         UpdateCounter()
-        RefreshLog()
     elseif msg == "version" then
         local _, _, _, toc = GetBuildInfo()
         Print("Client interface number: " .. tostring(toc))
     else
-        Print("/gf (options window) | easy | key <KEY> | sound | debug | lure | food | req <n> | log | autoloot | clearlog | show | hide | stats | restore | reset | version")
+        Print("/gf (options window) | easy | key <KEY> | sound | debug | lure | food | req <n> | autoloot | show | hide | stats | restore | reset | version")
         Print("Macro/keybind: /click GoFishButton")
     end
 end
