@@ -56,6 +56,12 @@ end
 local function installClient()
     wow.install()
     world = wow.world
+    world.leaks = {}
+    -- record every read of a global nobody defined (a typo, or a local that went missing)
+    setmetatable(_G, { __index = function(_, k)
+        if world and world.leaks and type(k) == "string" then world.leaks[k] = true end
+        return nil
+    end })
     world.now = 1000   -- the real GetTime() is large; 0 would look like "just clicked"
     world.items = {}       -- [id] = { name=, class=, subclass= }
     world.equipped = {}    -- [slot] = id
@@ -901,6 +907,70 @@ describe("GoFish", function()
             world.loot = { fishing = true, items = { { id = 6291, name = "Raw Brilliant Smallfish", qty = 1 } } }
             fire("LOOT_READY")
             assert.is_true(lines()[1].text:find("Catches: 1", 1, true) ~= nil)
+        end)
+    end)
+
+    ---------------------------------------------------------------------
+    -- Guard: the addon must not read a global that does not exist
+    ---------------------------------------------------------------------
+    describe("global hygiene", function()
+
+        -- Names the addon reads on purpose, to see whether this client has them
+        -- (`if GetSpellInfo then`), or that are its own saved variables.
+        local OPTIONAL = {
+            GoFishDB = true,
+            GetItemInfoInstant = true, EquipItemByName = true, GetSpellInfo = true, IsSpellKnown = true,
+            GetNumSkillLines = true, GetSkillLineInfo = true, UnitBuff = true, GetItemCount = true,
+            Settings = true, InterfaceOptions_AddCategory = true, InterfaceOptionsFrame_OpenToCategory = true,
+            GetAddOnMetadata = true, C_AddOns = true, GetLocale = true, GetModifiedClick = true,
+            ITEM_QUALITY_COLORS = true, C_TradeSkillUI = true, GetNumTradeSkills = true,
+        }
+
+        it("only reads globals the client or the addon provides", function()
+            equipRod()
+            world.fishing = { skill = 75, max = 75, mod = 2 }
+            world.auras = { "Well Fed" }
+            inBag(SHINY_BAUBLE, "Shiny Bauble")
+            inBag(REDGILL, "Filet of Redgill")
+            fire = boot()
+            -- every slash command
+            for _, cmd in ipairs({ "", "show", "hide", "show", "lure", "lure", "food", "food", "debug", "easy",
+                "key F", "easy", "sound", "sound", "key none", "autoloot", "autoloot", "stats", "restore",
+                "reset", "req", "req 5", "req clear", "version", "nonsense" }) do
+                slash(cmd)
+            end
+            -- buttons, panel, minimap
+            click(); click("RightButton")
+            press(_G.GoFishOptions, "OnShow")
+            press(_G.GoFishOptKey, "OnClick"); press(_G.GoFishOptKey, "OnKeyDown", "F")
+            press(_G.GoFishOptKeyClear, "OnClick"); press(_G.GoFishOptResetPos, "OnClick")
+            press(_G.GoFishMinimapButton, "OnClick", "LeftButton")
+            press(_G.GoFishMinimapButton, "OnClick", "RightButton")
+            press(_G.GoFishMinimapButton, "OnDragStart"); _G.GoFishMinimapButton.scripts.OnUpdate(_G.GoFishMinimapButton)
+            press(_G.GoFishMinimapButton, "OnDragStop")
+            press(_G.GoFishMinimapButton, "OnEnter"); press(_G.GoFishMinimapButton, "OnLeave")
+            press(button(), "OnEnter"); press(button(), "OnLeave")
+            press(button(), "OnDragStart"); press(button(), "OnDragStop")
+            press(_G.GoFishEasyCheck, "OnEnter"); press(_G.GoFishEasyCheck, "OnLeave")
+            -- events
+            slash("key F"); slash("easy")
+            world.channel = 7620
+            fire("UNIT_SPELLCAST_CHANNEL_START"); world.channel = nil; fire("UNIT_SPELLCAST_CHANNEL_STOP")
+            wow.advance(2)
+            world.loot = { fishing = true, items = { { id = 6291, name = "Raw Brilliant Smallfish", qty = 1 } } }
+            fire("LOOT_READY")
+            for _, e in ipairs({ "PLAYER_REGEN_ENABLED", "PLAYER_EQUIPMENT_CHANGED", "ZONE_CHANGED_NEW_AREA",
+                "UNIT_INVENTORY_CHANGED", "BAG_UPDATE_DELAYED", "CHAT_MSG_SKILL", "SKILL_LINES_CHANGED" }) do
+                fire(e, "player")
+            end
+            wow.advance(2)
+
+            local stray = {}
+            for name in pairs(world.leaks) do
+                if not OPTIONAL[name] then stray[#stray + 1] = name end
+            end
+            table.sort(stray)
+            assert.are.equal("", table.concat(stray, ", "))
         end)
     end)
 end)
