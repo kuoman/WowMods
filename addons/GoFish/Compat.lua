@@ -9,6 +9,8 @@ local _, ns = ...
 local Compat = {}
 ns.Compat = Compat
 
+local MAX_AURAS = 40   -- the most buffs a player can show
+
 -- itemID, type, subtype, equipLoc, icon, classID, subClassID  (nil if unknown)
 function Compat.ItemInfoInstant(item)
     local fn = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
@@ -56,7 +58,7 @@ end
 
 -- does the player have a buff with this (translated) name?
 function Compat.HasPlayerBuff(wanted)
-    for i = 1, 40 do
+    for i = 1, MAX_AURAS do
         local name
         if C_UnitAuras and C_UnitAuras.GetAuraDataByIndex then
             local a = C_UnitAuras.GetAuraDataByIndex("player", i, "HELPFUL")
@@ -88,7 +90,7 @@ function Compat.FishingSkill()
             end
         end
         if not skill and GetNumSkillLines and GetSkillLineInfo then
-            local fname = Compat.SpellName(7620) or "Fishing"
+            local fname = Compat.SpellName(ns.Data.FISHING_SPELL) or "Fishing"
             for i = 1, GetNumSkillLines() do
                 local name, header, _, rank, _, md, mx = GetSkillLineInfo(i)
                 if not header and name == fname then

@@ -12,6 +12,11 @@ local _, ns = ...
 ns.MAINHAND, ns.OFFHAND = 16, 17
 ns.session = { start = time() }   -- when this session's catch count began
 
+-- hours since then, never zero (so catches per hour can be worked out at once)
+function ns.SessionHours()
+    return math.max((time() - ns.session.start) / 3600, 1 / 3600)
+end
+
 -- The saved variables table arrives at ADDON_LOADED. Files that need it call
 -- ns.OnDB(function(d) db = d end) and get it as soon as it exists.
 local dbListeners = {}

@@ -16,7 +16,7 @@ local savedCV            -- original settings, restored when the line comes in
 
 local function IsFishingChannel()
     local name, spellID = Compat.PlayerChannel()
-    return (spellID and Data.FISHING_SPELL_SET[spellID]) or (name and name == Compat.SpellName(7620)) or false
+    return (spellID and Data.FISHING_SPELL_SET[spellID]) or (name and name == Compat.SpellName(Data.FISHING_SPELL)) or false
 end
 
 local function ApplyBinding()
@@ -32,7 +32,10 @@ local function ApplyBinding()
     end
 end
 
-local SOUND_CVARS = { "Sound_MasterVolume", "Sound_SFXVolume", "Sound_MusicVolume", "Sound_AmbienceVolume" }
+-- every setting we may change, so every one can be put back
+local CHANGED_CVARS = { "SoftTargetInteract" }
+for name in pairs(Data.EASY_CVARS) do CHANGED_CVARS[#CHANGED_CVARS + 1] = name end
+for name in pairs(Data.SOUND_BOOST) do CHANGED_CVARS[#CHANGED_CVARS + 1] = name end
 
 -- on=true: widen the soft-target cone (easy mode) and/or boost the splash
 -- sound (sound option). on=false: put every setting back.
@@ -42,24 +45,19 @@ local function SetFishingCVars(on)
         if not (db.easy or db.sound) then return end
         if not savedCV then
             savedCV = db.cv or {}
-            for _, n in ipairs({ "SoftTargetInteractArc", "SoftTargetInteractRange", "SoftTargetInteract",
-                                 unpack(SOUND_CVARS) }) do
+            for _, n in ipairs(CHANGED_CVARS) do
                 if savedCV[n] == nil then savedCV[n] = Compat.GetCVar(n) end
             end
             db.cv = savedCV   -- survives a /reload or logout mid-fishing
         end
         if db.easy then
-            Compat.SetCVar("SoftTargetInteractArc", 2)
-            Compat.SetCVar("SoftTargetInteractRange", 30)
+            for name, value in pairs(Data.EASY_CVARS) do Compat.SetCVar(name, value) end
             if savedCV.SoftTargetInteract ~= "2" and savedCV.SoftTargetInteract ~= "3" then
-                Compat.SetCVar("SoftTargetInteract", 3)
+                Compat.SetCVar("SoftTargetInteract", Data.SOFT_TARGET_INTERACT)
             end
         end
         if db.sound then
-            Compat.SetCVar("Sound_MasterVolume", 1)
-            Compat.SetCVar("Sound_SFXVolume", 1)
-            Compat.SetCVar("Sound_MusicVolume", 0)
-            Compat.SetCVar("Sound_AmbienceVolume", 0)
+            for name, value in pairs(Data.SOUND_BOOST) do Compat.SetCVar(name, value) end
         end
     elseif savedCV or db.cv then
         local cv = savedCV or db.cv
@@ -80,7 +78,7 @@ local function OnChannelStop()
     if fishing then
         fishing = false
         -- small delay so the hook/loot goes through before settings revert
-        C_Timer.After(1.0, function()
+        C_Timer.After(Data.TIMING.CVAR_RESTORE_DELAY, function()
             if not fishing then SetFishingCVars(false) end
         end)
         ApplyBinding()

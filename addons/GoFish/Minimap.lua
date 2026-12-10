@@ -1,6 +1,6 @@
 -- Go Fish: showing and hiding the button, and the minimap icon.
 local _, ns = ...
-local Print, btn = ns.Print, ns.btn
+local Print, btn, Data = ns.Print, ns.btn, ns.Data
 local db
 ns.OnDB(function(d) db = d end)
 
@@ -27,8 +27,8 @@ end
 local mmButton
 
 local function PlaceMinimapButton()
-    local a = math.rad((db and db.minimapAngle) or 200)
-    local radius = (Minimap:GetWidth() / 2) + 5
+    local a = math.rad((db and db.minimapAngle) or Data.MINIMAP.DEFAULT_ANGLE)
+    local radius = (Minimap:GetWidth() / 2) + Data.MINIMAP.EDGE_OFFSET
     mmButton:ClearAllPoints()
     mmButton:SetPoint("CENTER", Minimap, "CENTER", math.cos(a) * radius, math.sin(a) * radius)
 end

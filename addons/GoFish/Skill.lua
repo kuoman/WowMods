@@ -25,7 +25,7 @@ end
 
 
 local function FishingSpellName()
-    return Compat.SpellName(7620) or "Fishing"
+    return Compat.SpellName(Data.FISHING_SPELL) or "Fishing"
 end
 
 local function CastMacro()

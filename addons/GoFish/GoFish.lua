@@ -1,6 +1,6 @@
 -- Go Fish: events: wires the game's events to the rest of the addon.
 local ADDON, ns = ...
-local btn, UpdateLabel = ns.btn, ns.UpdateLabel
+local btn, UpdateLabel, Data = ns.btn, ns.UpdateLabel, ns.Data
 local UpdateAutoLoot, CountCatch = ns.UpdateAutoLoot, ns.CountCatch
 local db
 ns.OnDB(function(d) db = d end)
@@ -10,9 +10,8 @@ ns.OnDB(function(d) db = d end)
 -- gear fires equipment, inventory and bag events within a frame or two), so
 -- they ask for a refresh and one happens, after the latest delay requested.
 ---------------------------------------------------------------------------
-local REFRESH_DELAY = 0.1      -- let the client settle after an event
-local INVENTORY_DELAY = 0.3    -- weapon enchants show up a little later than the swap
-local SKILL_DELAY = 0.5        -- the skill number updates after the chat message
+local REFRESH_DELAY, INVENTORY_DELAY, SKILL_DELAY =
+    Data.TIMING.REFRESH_DELAY, Data.TIMING.INVENTORY_DELAY, Data.TIMING.SKILL_DELAY
 local refreshDue               -- when the refresh already scheduled will run
 
 local function RequestRefresh(delay)
@@ -49,7 +48,7 @@ function handlers.PLAYER_LOGIN()
     ns.ApplyShown()
     ns.CreateMinimapButton()
     ns.EasyOnLogin()
-    C_Timer.NewTicker(10, UpdateLabel)  -- keeps the /hr figure and the food prompt fresh
+    C_Timer.NewTicker(Data.TIMING.STATUS_INTERVAL, UpdateLabel)  -- keeps the /hr figure and the food prompt fresh
 end
 
 function handlers.UNIT_SPELLCAST_CHANNEL_START() ns.OnChannelStart() end

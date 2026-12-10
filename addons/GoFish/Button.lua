@@ -1,6 +1,6 @@
 -- Go Fish: the Go Fish! button: what it says and what a click does.
 local _, ns = ...
-local Print, Compat = ns.Print, ns.Compat
+local Print, Compat, Data = ns.Print, ns.Compat, ns.Data
 local RodEquipped, EquipRod, RestoreGear = ns.RodEquipped, ns.EquipRod, ns.RestoreGear
 local ZoneReq, RankName, CastMacro, FishingKnown = ns.ZoneReq, ns.RankName, ns.CastMacro, ns.FishingKnown
 local NextAction, LABELS, CONSUMABLE_BY_ACTION = ns.NextAction, ns.LABELS, ns.CONSUMABLE_BY_ACTION
@@ -13,7 +13,8 @@ ns.OnDB(function(d) db = d end)
 local btn = CreateFrame("Button", "GoFishButton", UIParent,
     "SecureActionButtonTemplate, UIPanelButtonTemplate")
 btn:SetSize(140, 34)
-btn:SetPoint("CENTER", UIParent, "CENTER", 0, -200)
+local p = Data.DEFAULT_BUTTON_POSITION
+btn:SetPoint(p[1], UIParent, p[2], p[3], p[4])
 btn:SetMovable(true)
 btn:SetClampedToScreen(true)
 btn:RegisterForDrag("LeftButton")
@@ -46,7 +47,7 @@ local function UpdateCounter()
         return
     end
     local s = db.session or 0
-    local hours = math.max((time() - ns.session.start) / 3600, 1 / 3600)
+    local hours = ns.SessionHours()
     counter:SetText(string.format("Catches: %d  (%.0f/hr)", s, s / hours))
     counter:Show()
 
@@ -140,7 +141,7 @@ btn:SetScript("PreClick", function(self, button, down)
 end)
 
 btn:SetScript("PostClick", function(_, _, down)
-    if not down then C_Timer.After(0.3, UpdateLabel) end
+    if not down then C_Timer.After(Data.TIMING.REFRESH_AFTER_CLICK, UpdateLabel) end
 end)
 
 ns.btn, ns.UpdateCounter, ns.UpdateLabel = btn, UpdateCounter, UpdateLabel

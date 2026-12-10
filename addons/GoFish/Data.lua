@@ -63,3 +63,44 @@ Data.RANKS = {
 Data.FISHING_SPELL_IDS = { 7620, 7731, 7732, 18248, 33095, 51294 }
 Data.FISHING_SPELL_SET = {}
 for _, id in ipairs(Data.FISHING_SPELL_IDS) do Data.FISHING_SPELL_SET[id] = true end
+
+-- The Fishing spell (the others in FISHING_SPELL_IDS are its higher ranks).
+Data.FISHING_SPELL = 7620
+
+-- A fishing pole is a weapon (item class 2) of subclass 20.
+Data.POLE = { class = 2, subclass = 20 }
+
+-- Where the button starts and where "Reset button position" puts it:
+-- point, point on the screen, x, y.
+Data.DEFAULT_BUTTON_POSITION = { "CENTER", "CENTER", 0, -200 }
+
+Data.MINIMAP = {
+    DEFAULT_ANGLE = 200,   -- degrees round the minimap edge
+    EDGE_OFFSET = 5,       -- pixels outside the minimap's edge
+}
+
+-- Settings changed while fishing in Easy mode, and put back afterwards.
+Data.EASY_CVARS = {
+    SoftTargetInteractArc = 2,       -- how wide the "interact with target" cone is
+    SoftTargetInteractRange = 30,    -- how far it reaches
+}
+Data.SOFT_TARGET_INTERACT = 3        -- interact with anything, unless the player already allows it (2 or 3)
+
+-- The sound boost: the splash louder, everything else quiet.
+Data.SOUND_BOOST = {
+    Sound_MasterVolume = 1, Sound_SFXVolume = 1, Sound_MusicVolume = 0, Sound_AmbienceVolume = 0,
+}
+
+-- All the waiting the addon does, in seconds, and why.
+Data.TIMING = {
+    CLICK_GUARD = 1,            -- a lure or food is not offered again this soon after using it (double-click)
+    REFRESH_AFTER_CLICK = 0.3,  -- let the click land before the button text updates
+    OFFHAND_EQUIP_DELAY = 0.6,  -- the main hand must land before the shield goes back on
+    CVAR_RESTORE_DELAY = 1.0,   -- let the hook and loot go through before Easy mode settings revert
+    LOOT_DEDUPE = 1,            -- LOOT_READY can fire twice for one catch
+    STATUS_INTERVAL = 10,       -- how often the label and /hr figure refresh by themselves
+    REFRESH_DELAY = 0.1,        -- let the client settle after an event
+    INVENTORY_DELAY = 0.3,      -- weapon enchants show up a little later than the swap
+    SKILL_DELAY = 0.5,          -- the skill number updates after the chat message
+}
+

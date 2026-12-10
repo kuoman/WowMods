@@ -1,6 +1,6 @@
 -- Go Fish: the fishing pole, your bags, and swapping gear.
 local _, ns = ...
-local Print, Compat = ns.Print, ns.Compat
+local Print, Compat, Data = ns.Print, ns.Compat, ns.Data
 local MAINHAND, OFFHAND = ns.MAINHAND, ns.OFFHAND
 local db
 ns.OnDB(function(d) db = d end)
@@ -8,11 +8,10 @@ ns.OnDB(function(d) db = d end)
 ---------------------------------------------------------------------------
 -- Item helpers
 ---------------------------------------------------------------------------
--- Fishing poles are weapon class 2, subclass 20.
 local function IsRod(itemID)
     if not itemID then return false end
     local _, _, _, _, _, classID, subClassID = Compat.ItemInfoInstant(itemID)
-    return classID == 2 and subClassID == 20
+    return classID == Data.POLE.class and subClassID == Data.POLE.subclass
 end
 
 local function RodEquipped()
@@ -89,7 +88,7 @@ local function RestoreGear()
     if saved.mh then Equip(saved.mh, MAINHAND) end
     if saved.oh then
         -- give the main hand a moment to land before the shield/off-hand
-        C_Timer.After(0.6, function()
+        C_Timer.After(Data.TIMING.OFFHAND_EQUIP_DELAY, function()
             if InCombatLockdown() then return end
             Equip(saved.oh, OFFHAND)
         end)

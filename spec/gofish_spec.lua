@@ -716,6 +716,19 @@ describe("GoFish", function()
             assert.is_nil(_G.GoFishDB.key)
         end)
 
+        it("puts the button back where it starts", function()
+            fire = boot()
+            local function position() local p = button().points[#button().points]; return p.point, p.x, p.y end
+            local point, x, y = position()
+            button():ClearAllPoints()
+            button():SetPoint("TOPLEFT", _G.UIParent, "TOPLEFT", 40, -40)
+            press(_G.GoFishOptResetPos, "OnClick")
+            local point2, x2, y2 = position()
+            assert.are.equal(point, point2)
+            assert.are.equal(x, x2)
+            assert.are.equal(y, y2)
+        end)
+
         it("resets the button position", function()
             fire = boot()
             _G.GoFishDB.pos = { "CENTER", "CENTER", 5, 5 }

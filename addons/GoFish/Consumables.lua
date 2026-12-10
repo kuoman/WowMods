@@ -14,7 +14,7 @@ ns.OnDB(function(d) db = d end)
 -- Whether an item is still needed comes from the game itself (the weapon enchant,
 -- the food buffs), not from a timer. This only stops a fast double-click from
 -- using a second one before the game has registered the first.
-local CLICK_GUARD = 1   -- seconds
+local CLICK_GUARD = Data.TIMING.CLICK_GUARD
 
 local function Consumable(o)
     local lastUse = 0

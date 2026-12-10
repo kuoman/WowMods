@@ -81,7 +81,8 @@ resetPos:SetScript("OnClick", function()
     if InCombatLockdown() then Print("Can't move the button in combat.") return end
     if db then db.pos = nil end
     btn:ClearAllPoints()
-    btn:SetPoint("CENTER", UIParent, "CENTER", 0, -200)
+    local p = ns.Data.DEFAULT_BUTTON_POSITION
+    btn:SetPoint(p[1], UIParent, p[2], p[3], p[4])
     Print("Button position reset.")
 end)
 local warn = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
