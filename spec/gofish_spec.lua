@@ -260,6 +260,54 @@ describe("GoFish", function()
         end)
     end)
 
+    describe("bag scanning", function()
+
+        local function countScans()
+            local calls = 0
+            local inner = _G.C_Container.GetContainerItemInfo
+            _G.C_Container.GetContainerItemInfo = function(...) calls = calls + 1; return inner(...) end
+            return function() return calls end
+        end
+
+        it("does not rescan the bags on every label refresh", function()
+            equipRod()
+            inBag(REDGILL, "Filet of Redgill")
+            local scans = countScans()
+            fire = boot()
+            local afterBoot = scans()
+            refresh(); refresh(); refresh()
+            assert.are.equal(afterBoot, scans())
+        end)
+
+        it("notices when the food leaves the bags", function()
+            equipRod()
+            inBag(REDGILL, "Filet of Redgill")
+            fire = boot()
+            assert.are.equal("Eat food!", label())
+            world.bag = {}
+            fire("BAG_UPDATE_DELAYED")
+            assert.are.equal("Cast line!", label())
+        end)
+
+        it("notices when food arrives in the bags", function()
+            equipRod()
+            fire = boot()
+            assert.are.equal("Cast line!", label())
+            inBag(REDGILL, "Filet of Redgill")
+            fire("BAG_UPDATE_DELAYED")
+            assert.are.equal("Eat food!", label())
+        end)
+
+        it("looks for the pole fresh when you click to equip it", function()
+            fire = boot()
+            click()                              -- no pole yet: warns
+            inBag(ROD_ID, ROD_NAME, 2, 20)       -- pole arrives, no bag event delivered
+            world.equipCalls = {}
+            click()
+            assert.are.equal(1, #world.equipCalls)
+        end)
+    end)
+
     describe("clicking", function()
 
         it("equips the rod from the bags and remembers your weapon", function()
