@@ -98,8 +98,17 @@ local function ScanBags()
     return byID, byName, rod
 end
 
+-- The scan result is kept until the bags change (BAG_UPDATE_DELAYED clears it),
+-- so label refreshes don't walk every bag slot each time. Pass fresh=true when
+-- an action is about to depend on what is really there.
+local bagCache
+local function Bags(fresh)
+    if fresh or not bagCache then bagCache = { ScanBags() } end
+    return bagCache[1], bagCache[2], bagCache[3]
+end
+
 local function FindRodInBags()
-    local _, _, rod = ScanBags()
+    local _, _, rod = Bags(true)
     return rod
 end
 
@@ -274,7 +283,7 @@ local lastLureClick = 0
 
 local function FindLure()
     local skill = GetFishingSkill() or 0
-    local have = ScanBags()
+    local have = Bags()
     for _, l in ipairs(LURES) do
         if have[l.id] and skill >= l.min then
             local shown = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(l.id) or l.name
@@ -318,7 +327,7 @@ local function HasWellFed()
 end
 
 local function FindFood()
-    local _, have = ScanBags()
+    local _, have = Bags()
     for _, name in ipairs(FOODS) do
         if have[name] then return { name = name, id = have[name] } end
     end
@@ -1243,6 +1252,7 @@ ev:SetScript("OnEvent", function(_, event, arg1)
     elseif event == "UNIT_INVENTORY_CHANGED" then
         if arg1 == "player" then C_Timer.After(0.3, UpdateLabel) end
     elseif event == "BAG_UPDATE_DELAYED" then
+        bagCache = nil
         UpdateLabel()
         RefreshLog()  -- keeps the (in-bag) numbers live; does nothing while the log is closed
     elseif event == "CHAT_MSG_SKILL" or event == "SKILL_LINES_CHANGED" then
@@ -1280,6 +1290,7 @@ SlashCmdList["GOFISH"] = function(msg)
         Print("Fishing spell name: " .. FishingSpellName() .. ", learned: " .. (known == nil and "unknown" or tostring(known)))
         Print("pole equipped: " .. tostring(RodEquipped()) .. ", pole in bags: " .. tostring(FindRodInBags() ~= nil)
             .. ", in combat: " .. tostring(InCombatLockdown()))
+        Bags(true)   -- rescan so the lines below reflect what is really in your bags
         local lure = FindLure()
         Print("lure in bags: " .. (lure and lure.name or "none") .. ", lure on pole: " .. tostring((GetWeaponEnchantInfo and (GetWeaponEnchantInfo())) or false))
         local food = FindFood()
