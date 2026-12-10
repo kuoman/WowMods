@@ -268,6 +268,35 @@ local function GetFishingSkill()
 end
 
 ---------------------------------------------------------------------------
+-- Consumables: something the button uses before it casts (a lure, food).
+-- Each one says when it is switched off, whether its effect is already
+-- active, what to use from your bags, and what the click does. The shared
+-- rules live here: pole equipped, not switched off, not just used, not active.
+---------------------------------------------------------------------------
+local REUSE_DELAY = 8   -- seconds to wait after using one: the effect takes a moment to show
+
+local function Consumable(o)
+    local lastUse = 0
+    local c = { action = o.action, label = o.label }
+
+    -- the item to use right now, or nil
+    function c.pending()
+        if not db or db[o.offFlag] or not RodEquipped() then return nil end
+        if GetTime() - lastUse < REUSE_DELAY then return nil end
+        if o.active() then return nil end
+        return o.find()
+    end
+
+    -- point the button's click at the item
+    function c.use(button, item)
+        button:SetAttribute("macrotext1", o.macro(item))
+        lastUse = GetTime()
+        Print(o.announce(item))
+    end
+    return c
+end
+
+---------------------------------------------------------------------------
 -- Lures: if you carry one and none is on the pole, the button applies it
 -- (one click), then the next click casts. Best lure your skill allows.
 ---------------------------------------------------------------------------
@@ -279,7 +308,6 @@ local LURES = {   -- best first; matched by item ID so it works on any client la
     { id = 6811, name = "Aquadynamic Fish Lens",      min = 50 },
     { id = 6529, name = "Shiny Bauble",               min = 1 },
 }
-local lastLureClick = 0
 
 local function FindLure()
     local skill = GetFishingSkill() or 0
@@ -292,14 +320,14 @@ local function FindLure()
     end
 end
 
--- A lure to apply right now, or nil (rod not equipped / lure already on / none in bags).
-local function PendingLure()
-    if not db or db.noLure or not RodEquipped() then return nil end
-    if GetTime() - lastLureClick < 8 then return nil end   -- just applied, give it a moment
-    local hasEnchant = GetWeaponEnchantInfo and GetWeaponEnchantInfo()
-    if hasEnchant then return nil end
-    return FindLure()
-end
+local LureConsumable = Consumable{
+    action = "lure", label = "Apply lure!", offFlag = "noLure",
+    active = function() return GetWeaponEnchantInfo and GetWeaponEnchantInfo() end,
+    find = FindLure,
+    -- use the lure, then click it onto the main-hand pole
+    macro = function(lure) return "/use item:" .. lure.id .. "\n/use 16" end,
+    announce = function(lure) return "Applying " .. lure.name .. " - click again to cast." end,
+}
 
 ---------------------------------------------------------------------------
 -- Food: with the pole equipped and no "Well Fed" buff, the button eats the
@@ -308,7 +336,6 @@ end
 ---------------------------------------------------------------------------
 local FOODS = { "Filet of Redgill", "Rockscale Cod" }   -- best first
 local WELL_FED = "Well Fed"
-local lastFoodClick = 0
 
 local function HasWellFed()
     for i = 1, 40 do
@@ -333,13 +360,18 @@ local function FindFood()
     end
 end
 
--- Food to eat right now, or nil (rod not equipped / already fed / none in bags).
-local function PendingFood()
-    if not db or db.noFood or not RodEquipped() then return nil end
-    if GetTime() - lastFoodClick < 8 then return nil end   -- just ate, the buff takes a moment
-    if HasWellFed() then return nil end
-    return FindFood()
-end
+local FoodConsumable = Consumable{
+    action = "eat", label = "Eat food!", offFlag = "noFood",
+    active = HasWellFed,
+    find = FindFood,
+    macro = function(food) return "/use item:" .. food.id end,
+    announce = function(food) return "Eating " .. food.name .. " - stand still, then click again." end,
+}
+
+-- in the order the button tries them: food first, then the lure
+local CONSUMABLES = { FoodConsumable, LureConsumable }
+local CONSUMABLE_BY_ACTION = {}
+for _, c in ipairs(CONSUMABLES) do CONSUMABLE_BY_ACTION[c.action] = c end
 
 local function UpdateCounter()
     if not db or not RodEquipped() then
@@ -389,14 +421,15 @@ end
 --   "cast"   cast Fishing
 local function NextAction()
     if not RodEquipped() then return "equip" end
-    local food = PendingFood()
-    if food then return "eat", food end
-    local lure = PendingLure()
-    if lure then return "lure", lure end
+    for _, c in ipairs(CONSUMABLES) do
+        local item = c.pending()
+        if item then return c.action, item end
+    end
     return "cast"
 end
 
-local LABELS = { equip = "Go Fish!", eat = "Eat food!", lure = "Apply lure!", cast = "Cast line!" }
+local LABELS = { equip = "Go Fish!", cast = "Cast line!" }
+for _, c in ipairs(CONSUMABLES) do LABELS[c.action] = c.label end
 
 local function UpdateLabel()
     btn:SetText(LABELS[(NextAction())])
@@ -449,15 +482,9 @@ btn:SetScript("PreClick", function(self, button, down)
     if FishingKnown() == false then
         Print("You haven't learned Fishing yet - visit a fishing trainer first.")
     end
-    if action == "eat" then
-        self:SetAttribute("macrotext1", "/use item:" .. item.id)
-        lastFoodClick = GetTime()
-        Print("Eating " .. item.name .. " - stand still, then click again.")
-    elseif action == "lure" then
-        -- use the lure, then click it onto the main-hand pole
-        self:SetAttribute("macrotext1", "/use item:" .. item.id .. "\n/use 16")
-        lastLureClick = GetTime()
-        Print("Applying " .. item.name .. " - click again to cast.")
+    local consumable = CONSUMABLE_BY_ACTION[action]
+    if consumable then
+        consumable.use(self, item)
     else
         self:SetAttribute("macrotext1", CastMacro())
     end
