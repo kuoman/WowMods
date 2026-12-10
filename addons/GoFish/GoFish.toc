@@ -6,4 +6,15 @@
 ## SavedVariables: GoFishDB
 
 Data.lua
+Compat.lua
+Core.lua
+Skill.lua
+Gear.lua
+Consumables.lua
+Button.lua
+EasyMode.lua
+Minimap.lua
+Options.lua
+Catches.lua
 GoFish.lua
+Commands.lua

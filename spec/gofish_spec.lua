@@ -53,15 +53,28 @@ local function link(id, name)
     return "|cffffffff|Hitem:" .. id .. "::::::::|h[" .. name .. "]|h|r"
 end
 
+local everCreated = {}   -- globals made since the last reset, so each test starts clean
+
 local function installClient()
+    for name in pairs(everCreated) do rawset(_G, name, nil) end
+    everCreated = {}
     wow.install()
     world = wow.world
     world.leaks = {}
     -- record every read of a global nobody defined (a typo, or a local that went missing)
-    setmetatable(_G, { __index = function(_, k)
-        if world and world.leaks and type(k) == "string" then world.leaks[k] = true end
-        return nil
-    end })
+    world.globalWrites = {}
+    setmetatable(_G, {
+        __index = function(_, k)
+            if world and world.leaks and type(k) == "string" then world.leaks[k] = true end
+            return nil
+        end,
+        -- and every global the addon creates (a forgotten `local`)
+        __newindex = function(t, k, v)
+            if world and world.globalWrites then world.globalWrites[tostring(k)] = true end
+            everCreated[k] = true
+            rawset(t, k, v)
+        end,
+    })
     world.now = 1000   -- the real GetTime() is large; 0 would look like "just clicked"
     world.items = {}       -- [id] = { name=, class=, subclass= }
     world.equipped = {}    -- [slot] = id
@@ -194,6 +207,7 @@ local function loadAddon()
 end
 
 local function boot()
+    world.globalWrites = {}   -- from here on, count only what the addon itself creates
     loadAddon()
     for _, f in ipairs(wow.frames) do
         if f.events.ADDON_LOADED then eventFrame = f end
@@ -983,6 +997,15 @@ describe("GoFish", function()
             end
             table.sort(stray)
             assert.are.equal("", table.concat(stray, ", "))
+
+            -- the only globals GoFish may create: its saved variables, its slash command,
+            -- and the named frames the game makes reachable (GoFishButton ...)
+            local created = {}
+            for name in pairs(world.globalWrites) do
+                if not (name:find("^GoFish") or name:find("^SLASH_GOFISH")) then created[#created + 1] = name end
+            end
+            table.sort(created)
+            assert.are.equal("", table.concat(created, ", "))
         end)
     end)
 end)
