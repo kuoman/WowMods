@@ -1350,6 +1350,6 @@ SlashCmdList["GOFISH"] = function(msg)
         Print("Client interface number: " .. tostring(toc))
     else
         Print("/gf (options window) | easy | key <KEY> | sound | debug | lure | food | req <n> | log | autoloot | clearlog | show | hide | stats | restore | reset | version")
-        Print("Macro/keybind: /clickGoFishButton")
+        Print("Macro/keybind: /click GoFishButton")
     end
 end
