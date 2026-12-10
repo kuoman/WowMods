@@ -17,6 +17,169 @@ local function Print(msg)
 end
 
 ---------------------------------------------------------------------------
+-- Compat: the only place that knows which WoW client API exists. Clients
+-- differ (Classic, Retail, older builds), so each function tries the newer
+-- call, then the older one, and the rest of the addon just calls these.
+---------------------------------------------------------------------------
+local Compat = {}
+
+-- itemID, type, subtype, equipLoc, icon, classID, subClassID  (nil if unknown)
+function Compat.ItemInfoInstant(item)
+    local fn = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    if not fn then return end
+    return fn(item)
+end
+
+-- the item's name if the client has it cached, else nil
+function Compat.ItemName(id)
+    return C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(id) or nil
+end
+
+-- returns ok, err
+function Compat.EquipItem(item, slot)
+    local fn = (C_Item and C_Item.EquipItemByName) or EquipItemByName
+    return pcall(fn, item, slot)
+end
+
+-- every item in your bags, as the client describes it
+function Compat.BagItems()
+    local items = {}
+    local lastBag = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4
+    for bag = 0, lastBag do
+        for slot = 1, (C_Container.GetContainerNumSlots(bag) or 0) do
+            local info = C_Container.GetContainerItemInfo(bag, slot)
+            if info then items[#items + 1] = info end
+        end
+    end
+    return items
+end
+
+-- the (translated) name of a spell, or nil
+function Compat.SpellName(id)
+    if C_Spell and C_Spell.GetSpellName then return C_Spell.GetSpellName(id) end
+    if GetSpellInfo then return (GetSpellInfo(id)) end
+end
+
+-- true / false, or nil when the client gives us no way to tell
+function Compat.IsSpellKnown(id)
+    local fn = IsPlayerSpell or IsSpellKnown
+    if not fn then return nil end
+    local ok, known = pcall(fn, id)
+    return ok and known and true or false
+end
+
+-- does the player have a buff with this (translated) name?
+function Compat.HasPlayerBuff(wanted)
+    for i = 1, 40 do
+        local name
+        if C_UnitAuras and C_UnitAuras.GetAuraDataByIndex then
+            local a = C_UnitAuras.GetAuraDataByIndex("player", i, "HELPFUL")
+            if not a then return false end
+            name = a.name
+        else
+            name = UnitBuff("player", i)
+            if not name then return false end
+        end
+        if name == wanted then return true end
+    end
+    return false
+end
+
+-- is something already applied to the main-hand weapon (a lure)?
+function Compat.MainHandEnchanted()
+    return (GetWeaponEnchantInfo and GetWeaponEnchantInfo()) and true or false
+end
+
+-- returns skill, maxSkill, modifier  (nil if Fishing isn't learned)
+function Compat.FishingSkill()
+    local skill, maxSkill, mod
+    pcall(function()
+        if GetProfessions and GetProfessionInfo then
+            local _, _, _, fishing = GetProfessions()
+            if fishing then
+                local _, _, sk, mx, _, _, _, md = GetProfessionInfo(fishing)
+                skill, maxSkill, mod = sk, mx, md
+            end
+        end
+        if not skill and GetNumSkillLines and GetSkillLineInfo then
+            local fname = Compat.SpellName(7620) or "Fishing"
+            for i = 1, GetNumSkillLines() do
+                local name, header, _, rank, _, md, mx = GetSkillLineInfo(i)
+                if not header and name == fname then
+                    skill, maxSkill, mod = rank, mx, md
+                    break
+                end
+            end
+        end
+    end)
+    return skill, maxSkill, mod
+end
+
+-- the spell the player is channelling: name, spellID  (nil if none or unreadable)
+function Compat.PlayerChannel()
+    local ok, name, _, _, _, _, _, _, spellID = pcall(UnitChannelInfo, "player")
+    if not ok then return nil end
+    return name, spellID
+end
+
+function Compat.GetCVar(name)
+    return GetCVar and GetCVar(name) or nil
+end
+
+-- sets a setting; does nothing for nil, and never errors
+function Compat.SetCVar(name, value)
+    if value ~= nil then pcall(SetCVar, name, value) end
+end
+
+function Compat.ModifiedClick(action)
+    local ok, v = pcall(GetModifiedClick, action)
+    return ok and v or nil
+end
+
+function Compat.AddonVersion(addon)
+    local fn = GetAddOnMetadata or (C_AddOns and C_AddOns.GetAddOnMetadata)
+    return fn and fn(addon, "Version") or nil
+end
+
+function Compat.InterfaceNumber()
+    local _, _, _, toc = GetBuildInfo()
+    return toc
+end
+
+function Compat.Locale()
+    return GetLocale and GetLocale() or nil
+end
+
+-- Put a panel in the game's options window. Returns a handle for OpenOptionsPanel
+-- (the new Settings API first, the old Interface Options as fallback), or nil.
+function Compat.RegisterOptionsPanel(panel)
+    local handle
+    local ok = pcall(function()
+        if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
+            handle = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
+            Settings.RegisterAddOnCategory(handle)
+        elseif InterfaceOptions_AddCategory then
+            InterfaceOptions_AddCategory(panel)
+            handle = false
+        end
+    end)
+    if not ok then return nil end
+    return handle
+end
+
+-- true if a window was opened
+function Compat.OpenOptionsPanel(handle, panel)
+    if handle and Settings and Settings.OpenToCategory then
+        return (pcall(Settings.OpenToCategory, handle.GetID and handle:GetID() or handle.ID))
+    elseif handle == false and InterfaceOptionsFrame_OpenToCategory then
+        InterfaceOptionsFrame_OpenToCategory(panel)
+        InterfaceOptionsFrame_OpenToCategory(panel)   -- first call can land on the wrong page
+        return true
+    end
+    return false
+end
+
+---------------------------------------------------------------------------
 -- Zone fishing requirements: the skill at which fish stop getting away.
 -- Taken from WoW Forever's own fishing spot data (wowf.io fishing spots page),
 -- checked Nov 2026. A few zones may still be off, so you can correct any zone
@@ -60,16 +223,10 @@ end
 ---------------------------------------------------------------------------
 -- Item helpers
 ---------------------------------------------------------------------------
-local function GetInstant(item)
-    local fn = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
-    if not fn then return end
-    return fn(item)
-end
-
 -- Fishing poles are weapon class 2, subclass 20.
 local function IsRod(itemID)
     if not itemID then return false end
-    local _, _, _, _, _, classID, subClassID = GetInstant(itemID)
+    local _, _, _, _, _, classID, subClassID = Compat.ItemInfoInstant(itemID)
     return classID == 2 and subClassID == 20
 end
 
@@ -83,16 +240,12 @@ end
 --   rod    link (or itemID) of the first fishing pole, or nil
 local function ScanBags()
     local byID, byName, rod = {}, {}, nil
-    local lastBag = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4
-    for bag = 0, lastBag do
-        for slot = 1, (C_Container.GetContainerNumSlots(bag) or 0) do
-            local info = C_Container.GetContainerItemInfo(bag, slot)
-            if info and info.itemID then
-                byID[info.itemID] = true
-                local name = info.hyperlink and info.hyperlink:match("|h%[(.-)%]|h")
-                if name then byName[name] = info.itemID end
-                if not rod and IsRod(info.itemID) then rod = info.hyperlink or info.itemID end
-            end
+    for _, info in ipairs(Compat.BagItems()) do
+        if info.itemID then
+            byID[info.itemID] = true
+            local name = info.hyperlink and info.hyperlink:match("|h%[(.-)%]|h")
+            if name then byName[name] = info.itemID end
+            if not rod and IsRod(info.itemID) then rod = info.hyperlink or info.itemID end
         end
     end
     return byID, byName, rod
@@ -113,8 +266,7 @@ local function FindRodInBags()
 end
 
 local function Equip(item, slot)
-    local fn = (C_Item and C_Item.EquipItemByName) or EquipItemByName
-    local ok, err = pcall(fn, item, slot)
+    local ok, err = Compat.EquipItem(item, slot)
     if not ok then Print("Equip failed: " .. tostring(err)) end
     return ok
 end
@@ -167,10 +319,10 @@ end
 local function UpdateAutoLoot()
     if not db or InCombatLockdown() then return end
     if RodEquipped() and not db.noAutoLoot then
-        if db.origAutoLoot == nil then db.origAutoLoot = GetCVar("autoLootDefault") end
-        pcall(SetCVar, "autoLootDefault", 1)
+        if db.origAutoLoot == nil then db.origAutoLoot = Compat.GetCVar("autoLootDefault") end
+        Compat.SetCVar("autoLootDefault", 1)
     elseif db.origAutoLoot ~= nil then
-        pcall(SetCVar, "autoLootDefault", db.origAutoLoot)
+        Compat.SetCVar("autoLootDefault", db.origAutoLoot)
         db.origAutoLoot = nil
     end
 end
@@ -180,10 +332,7 @@ end
 local FISHING_SPELL_IDS = { 7620, 7731, 7732, 18248, 33095, 51294 }
 
 local function FishingSpellName()
-    local name
-    if C_Spell and C_Spell.GetSpellName then name = C_Spell.GetSpellName(7620) end
-    if not name and GetSpellInfo then name = (GetSpellInfo(7620)) end
-    return name or "Fishing"
+    return Compat.SpellName(7620) or "Fishing"
 end
 
 local function CastMacro()
@@ -192,11 +341,10 @@ end
 
 -- true / false, or nil when the client gives us no way to tell
 local function FishingKnown()
-    local fn = IsPlayerSpell or IsSpellKnown
-    if not fn then return nil end
     for _, id in ipairs(FISHING_SPELL_IDS) do
-        local ok, known = pcall(fn, id)
-        if ok and known then return true end
+        local known = Compat.IsSpellKnown(id)
+        if known == nil then return nil end
+        if known then return true end
     end
     return false
 end
@@ -240,31 +388,6 @@ local function RankName(maxSkill)
     for _, r in ipairs(RANKS) do
         if maxSkill <= r[1] then return r[2] end
     end
-end
-
--- returns skill, maxSkill, modifier  (nil if Fishing isn't learned)
-local function GetFishingSkill()
-    local skill, maxSkill, mod
-    pcall(function()
-        if GetProfessions and GetProfessionInfo then
-            local _, _, _, fishing = GetProfessions()
-            if fishing then
-                local _, _, sk, mx, _, _, _, md = GetProfessionInfo(fishing)
-                skill, maxSkill, mod = sk, mx, md
-            end
-        end
-        if not skill and GetNumSkillLines and GetSkillLineInfo then
-            local fname = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(7620) or "Fishing"
-            for i = 1, GetNumSkillLines() do
-                local name, header, _, rank, _, md, mx = GetSkillLineInfo(i)
-                if not header and name == fname then
-                    skill, maxSkill, mod = rank, mx, md
-                    break
-                end
-            end
-        end
-    end)
-    return skill, maxSkill, mod
 end
 
 ---------------------------------------------------------------------------
@@ -313,19 +436,18 @@ local LURES = {   -- best first; matched by item ID so it works on any client la
 }
 
 local function FindLure()
-    local skill = GetFishingSkill() or 0
+    local skill = Compat.FishingSkill() or 0
     local have = Bags()
     for _, l in ipairs(LURES) do
         if have[l.id] and skill >= l.min then
-            local shown = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(l.id) or l.name
-            return { name = shown or l.name, id = l.id }
+            return { name = Compat.ItemName(l.id) or l.name, id = l.id }
         end
     end
 end
 
 local LureConsumable = Consumable{
     action = "lure", label = "Apply lure!", offFlag = "noLure",
-    active = function() return GetWeaponEnchantInfo and GetWeaponEnchantInfo() end,
+    active = Compat.MainHandEnchanted,
     find = FindLure,
     -- use the lure, then click it onto the main-hand pole
     macro = function(lure) return "/use item:" .. lure.id .. "\n/use 16" end,
@@ -341,24 +463,8 @@ local FOODS = { "Filet of Redgill", "Rockscale Cod" }   -- best first
 local WELL_FED = "Well Fed"
 local EATING = "Food"   -- the buff you have while sitting and eating (English client)
 
-local function HasBuff(wanted)
-    for i = 1, 40 do
-        local name
-        if C_UnitAuras and C_UnitAuras.GetAuraDataByIndex then
-            local a = C_UnitAuras.GetAuraDataByIndex("player", i, "HELPFUL")
-            if not a then return false end
-            name = a.name
-        else
-            name = UnitBuff("player", i)
-            if not name then return false end
-        end
-        if name == wanted then return true end
-    end
-    return false
-end
-
-local function HasWellFed() return HasBuff(WELL_FED) end
-local function IsEating() return HasBuff(EATING) end
+local function HasWellFed() return Compat.HasPlayerBuff(WELL_FED) end
+local function IsEating() return Compat.HasPlayerBuff(EATING) end
 
 local function FindFood()
     local _, have = Bags()
@@ -392,7 +498,7 @@ local function UpdateCounter()
     counter:SetText(string.format("Catches: %d  (%.0f/hr)", s, s / hours))
     counter:Show()
 
-    local skill, maxSkill, mod = GetFishingSkill()
+    local skill, maxSkill, mod = Compat.FishingSkill()
     if skill and maxSkill and maxSkill > 0 then
         local rank = RankName(maxSkill)
         local txt = string.format("Fishing: %s%d/%d", rank and ("|cffffd100" .. rank .. "|r ") or "", skill, maxSkill)
@@ -514,15 +620,9 @@ local fishing = false
 local pendingBinding = false
 local savedCV            -- original settings, restored when the line comes in
 
-local function SpellNameOf(id)
-    if C_Spell and C_Spell.GetSpellName then return C_Spell.GetSpellName(id) end
-    if GetSpellInfo then return (GetSpellInfo(id)) end
-end
-
 local function IsFishingChannel()
-    local ok, name, _, _, _, _, _, _, spellID = pcall(UnitChannelInfo, "player")
-    if not ok then return false end
-    return (spellID and FISHING_IDS[spellID]) or (name and name == SpellNameOf(7620)) or false
+    local name, spellID = Compat.PlayerChannel()
+    return (spellID and FISHING_IDS[spellID]) or (name and name == Compat.SpellName(7620)) or false
 end
 
 local function ApplyBinding()
@@ -538,10 +638,6 @@ local function ApplyBinding()
     end
 end
 
-local function SafeSetCVar(name, value)
-    if value ~= nil then pcall(SetCVar, name, value) end
-end
-
 local SOUND_CVARS = { "Sound_MasterVolume", "Sound_SFXVolume", "Sound_MusicVolume", "Sound_AmbienceVolume" }
 
 -- on=true: widen the soft-target cone (easy mode) and/or boost the splash
@@ -554,26 +650,26 @@ local function SetFishingCVars(on)
             savedCV = db.cv or {}
             for _, n in ipairs({ "SoftTargetInteractArc", "SoftTargetInteractRange", "SoftTargetInteract",
                                  unpack(SOUND_CVARS) }) do
-                if savedCV[n] == nil then savedCV[n] = GetCVar(n) end
+                if savedCV[n] == nil then savedCV[n] = Compat.GetCVar(n) end
             end
             db.cv = savedCV   -- survives a /reload or logout mid-fishing
         end
         if db.easy then
-            SafeSetCVar("SoftTargetInteractArc", 2)
-            SafeSetCVar("SoftTargetInteractRange", 30)
+            Compat.SetCVar("SoftTargetInteractArc", 2)
+            Compat.SetCVar("SoftTargetInteractRange", 30)
             if savedCV.SoftTargetInteract ~= "2" and savedCV.SoftTargetInteract ~= "3" then
-                SafeSetCVar("SoftTargetInteract", 3)
+                Compat.SetCVar("SoftTargetInteract", 3)
             end
         end
         if db.sound then
-            SafeSetCVar("Sound_MasterVolume", 1)
-            SafeSetCVar("Sound_SFXVolume", 1)
-            SafeSetCVar("Sound_MusicVolume", 0)
-            SafeSetCVar("Sound_AmbienceVolume", 0)
+            Compat.SetCVar("Sound_MasterVolume", 1)
+            Compat.SetCVar("Sound_SFXVolume", 1)
+            Compat.SetCVar("Sound_MusicVolume", 0)
+            Compat.SetCVar("Sound_AmbienceVolume", 0)
         end
     elseif savedCV or db.cv then
         local cv = savedCV or db.cv
-        for n, v in pairs(cv) do SafeSetCVar(n, v) end
+        for n, v in pairs(cv) do Compat.SetCVar(n, v) end
         savedCV, db.cv = nil, nil
     end
 end
@@ -883,31 +979,12 @@ end)
 panel:SetScript("OnShow", RefreshOptions)
 panel:SetScript("OnHide", function() if listening then StopListening() end end)
 
--- register with the game's settings window (new API first, old one as fallback)
-local optionsCategory
-do
-    local ok = pcall(function()
-        if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
-            optionsCategory = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
-            Settings.RegisterAddOnCategory(optionsCategory)
-        elseif InterfaceOptions_AddCategory then
-            InterfaceOptions_AddCategory(panel)
-            optionsCategory = false
-        end
-    end)
-    if not ok then optionsCategory = nil end
-end
+local optionsHandle = Compat.RegisterOptionsPanel(panel)
 
 OpenOptions = function()
-    local ok = false
-    if optionsCategory and Settings and Settings.OpenToCategory then
-        ok = pcall(Settings.OpenToCategory, optionsCategory.GetID and optionsCategory:GetID() or optionsCategory.ID)
-    elseif optionsCategory == false and InterfaceOptionsFrame_OpenToCategory then
-        InterfaceOptionsFrame_OpenToCategory(panel)
-        InterfaceOptionsFrame_OpenToCategory(panel)   -- first call can land on the wrong page
-        ok = true
+    if not Compat.OpenOptionsPanel(optionsHandle, panel) then
+        Print("Couldn't open the options window on this client. Use the /gf commands instead (/gf help).")
     end
-    if not ok then Print("Couldn't open the options window on this client. Use the /gf commands instead (/gf help).") end
 end
 
 ---------------------------------------------------------------------------
@@ -1025,26 +1102,24 @@ SlashCmdList["GOFISH"] = function(msg)
         UpdateLabel()
         Print("Auto-eat food: " .. (db.noFood and "OFF" or "ON"))
     elseif msg == "debug" then
-        local _, _, _, toc = GetBuildInfo()
         local known = FishingKnown()
         Print("--- debug (copy this into a comment if something doesn't work) ---")
-        Print("addon " .. tostring(GetAddOnMetadata and GetAddOnMetadata(ADDON, "Version") or (C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ADDON, "Version")) or "?")
-            .. ", client " .. tostring(GetLocale and GetLocale() or "?") .. ", interface " .. tostring(toc))
+        Print("addon " .. tostring(Compat.AddonVersion(ADDON) or "?")
+            .. ", client " .. tostring(Compat.Locale() or "?") .. ", interface " .. tostring(Compat.InterfaceNumber()))
         Print("Fishing spell name: " .. FishingSpellName() .. ", learned: " .. (known == nil and "unknown" or tostring(known)))
         Print("pole equipped: " .. tostring(RodEquipped()) .. ", pole in bags: " .. tostring(FindRodInBags() ~= nil)
             .. ", in combat: " .. tostring(InCombatLockdown()))
         Bags(true)   -- rescan so the lines below reflect what is really in your bags
         local lure = FindLure()
-        Print("lure in bags: " .. (lure and lure.name or "none") .. ", lure on pole: " .. tostring((GetWeaponEnchantInfo and (GetWeaponEnchantInfo())) or false))
+        Print("lure in bags: " .. (lure and lure.name or "none") .. ", lure on pole: " .. tostring(Compat.MainHandEnchanted()))
         local food = FindFood()
         Print("food in bags: " .. (food and (food.name .. " (id " .. food.id .. ")") or "none")
             .. ", Well Fed buff: " .. tostring(HasWellFed()) .. ", eating: " .. tostring(IsEating()) .. ", auto-eat: " .. (db.noFood and "OFF" or "ON"))
         Print("button: " .. tostring((btn:GetText())) .. ", click does: " .. tostring((btn:GetAttribute("type1"))) .. " " .. tostring((btn:GetAttribute("macrotext1"))))
-        local okk, alk = pcall(GetModifiedClick, "AUTOLOOTTOGGLE")
-        Print("auto-loot: addon " .. (db.noAutoLoot and "OFF" or "ON") .. ", game setting " .. tostring((GetCVar and (GetCVar("autoLootDefault"))) or "?")
-            .. ", auto-loot toggle key: " .. tostring(okk and alk or "?"))
+        Print("auto-loot: addon " .. (db.noAutoLoot and "OFF" or "ON") .. ", game setting " .. tostring(Compat.GetCVar("autoLootDefault") or "?")
+            .. ", auto-loot toggle key: " .. tostring(Compat.ModifiedClick("AUTOLOOTTOGGLE") or "?"))
         Print("easy mode: " .. tostring(db.easy or false) .. ", key: " .. tostring(db.key or "none")
-            .. ", key-down cvar: " .. tostring((GetCVar and (GetCVar("ActionButtonUseKeyDown"))) or "?"))
+            .. ", key-down cvar: " .. tostring(Compat.GetCVar("ActionButtonUseKeyDown") or "?"))
     elseif msg == "easy" then
         SetEasy(not db.easy)
     elseif msg == "sound" then
@@ -1091,8 +1166,7 @@ SlashCmdList["GOFISH"] = function(msg)
         end
         UpdateCounter()
     elseif msg == "version" then
-        local _, _, _, toc = GetBuildInfo()
-        Print("Client interface number: " .. tostring(toc))
+        Print("Client interface number: " .. tostring(Compat.InterfaceNumber()))
     else
         Print("/gf (options window) | easy | key <KEY> | sound | debug | lure | food | req <n> | autoloot | show | hide | stats | restore | reset | version")
         Print("Macro/keybind: /click GoFishButton")
