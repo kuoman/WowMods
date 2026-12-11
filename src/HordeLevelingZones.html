@@ -87,6 +87,18 @@ tr.band td { background: var(--band); font-family: var(--font-display); font-wei
 tr.band td span { color: var(--muted); font-family: var(--font-body); font-weight: 400; margin-left: 8px; font-variant-numeric: tabular-nums; }
 td.zone { font-weight: 600; }
 td.zone small { display: block; font-weight: 400; color: var(--muted); }
+tr.pick-green td { background: #dcebdc; }
+tr.pick-green td:first-child { box-shadow: inset 5px 0 0 #1e5e2e; }
+tr.pick-blue td { background: #dce6f4; }
+tr.pick-blue td:first-child { box-shadow: inset 5px 0 0 #1f4f9a; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) tr.pick-green td { background: #1b3524; }
+  :root:not([data-theme="light"]) tr.pick-blue td { background: #1b2b47; }
+}
+:root[data-theme="dark"] tr.pick-green td { background: #1b3524; }
+:root[data-theme="dark"] tr.pick-blue td { background: #1b2b47; }
+.legend { color: var(--muted); font-size: 0.9rem; margin: 0 0 12px; }
+.legend b { padding: 1px 8px; border-radius: 4px; color: #fff; font-weight: 600; }
 .note { color: var(--muted); font-size: 0.9rem; margin-top: 16px; max-width: 70ch; }
 </style>
 </head>
@@ -101,6 +113,8 @@ td.zone small { display: block; font-weight: 400; color: var(--muted); }
     <button type="button" data-filter="Kalimdor" aria-pressed="false">Kalimdor</button>
     <button type="button" data-filter="Eastern Kingdoms" aria-pressed="false">Eastern Kingdoms</button>
   </div>
+
+  <p class="legend"><b style="background:#1e5e2e">Green</b> zones come first in each band, then <b style="background:#1f4f9a">blue</b> zones, then the rest.</p>
 
   <div class="wrap">
     <table>
@@ -172,6 +186,15 @@ var BANDS = [
   ["Late 50s", "57-60", ["epl", "winter", "sili"]]
 ];
 
+// Preferred zones float to the top of each band, in this order: green first, then blue.
+var GREEN = ["barrens", "nstv", "river", "tan", "ungoro", "hint"];
+var BLUE = ["tn", "hills", "sear", "azs", "wpl", "epl"];
+function rank(k) {
+  var g = GREEN.indexOf(k), b = BLUE.indexOf(k);
+  return g >= 0 ? g : b >= 0 ? 100 + b : 1000;
+}
+function tint(k) { return GREEN.indexOf(k) >= 0 ? ' class="pick-green"' : BLUE.indexOf(k) >= 0 ? ' class="pick-blue"' : ''; }
+
 var body = document.getElementById("rows");
 var buttons = document.querySelectorAll(".controls button");
 
@@ -179,10 +202,13 @@ function render(filter) {
   var html = "";
   BANDS.forEach(function (b) {
     var rows = "";
-    b[2].forEach(function (k) {
-      var z = Z[k];
+    var keys = b[2].map(function (k, i) { return [k, i]; }).sort(function (x, y) {
+      return rank(x[0]) - rank(y[0]) || x[1] - y[1];
+    });
+    keys.forEach(function (pair) {
+      var k = pair[0], z = Z[k];
       if (filter !== "all" && z[1] !== filter && z[1] !== "Skywall") return;
-      rows += '<tr>' +
+      rows += '<tr' + tint(k) + '>' +
         '<td class="zone">' + z[0] + '<small>' + z[1] + '</small></td>' +
         '<td>' + z[2] + '</td>' +
         '<td>' + z[3] + '</td></tr>';
