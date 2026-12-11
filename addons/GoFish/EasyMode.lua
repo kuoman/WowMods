@@ -24,11 +24,13 @@ local function ApplyBinding()
     if InCombatLockdown() then pendingBinding = true return end
     pendingBinding = false
     ClearOverrideBindings(btn)
-    if not (db.easy and db.key) then return end
-    if fishing then
-        SetOverrideBinding(btn, true, db.key, "INTERACTTARGET")
-    else
-        SetOverrideBindingClick(btn, true, db.key, "GoFishButton", "LeftButton")
+    if not db.easy then return end
+    for _, key in pairs({ db.key, db.key2 }) do   -- either key does the job (pairs: key may be nil)
+        if fishing then
+            SetOverrideBinding(btn, true, key, "INTERACTTARGET")
+        else
+            SetOverrideBindingClick(btn, true, key, "GoFishButton", "LeftButton")
+        end
     end
 end
 
@@ -99,8 +101,8 @@ local function SetEasy(on)
     easyCheck:SetChecked(db.easy)
     ApplyBinding()
     if db.easy then
-        if db.key then
-            Print("Easy mode ON: press " .. db.key .. " to equip, cast, then hook + loot.")
+        if db.key or db.key2 then
+            Print("Easy mode ON: press " .. (db.key or db.key2) .. " to equip, cast, then hook + loot.")
         else
             Print("Easy mode ON. Pick a key: /gf key F   (or SHIFT-F, BUTTON4 ...)")
         end

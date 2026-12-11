@@ -156,6 +156,8 @@ local function installClient()
     world.channel = nil           -- spell ID of the channel the player is casting
     world.cvars, world.cvarSets = {}, {}
     world.bindings = {}           -- last override binding: { key=, action=, click= }
+    world.bound = {}              -- every live override binding, by key
+
     world.keys = { shift = false, ctrl = false, alt = false }
     _G.UnitChannelInfo = function()
         if not world.channel then return nil end
@@ -164,8 +166,8 @@ local function installClient()
     _G.GetCVar = function(n) return world.cvars[n] end
     _G.SetCVar = function(n, v) world.cvars[n] = tostring(v); world.cvarSets[#world.cvarSets + 1] = { n, v } end
     _G.ClearOverrideBindings = function() world.bindings = {} end
-    _G.SetOverrideBinding = function(_, _, key, action) world.bindings = { key = key, action = action } end
-    _G.SetOverrideBindingClick = function(_, _, key, name, button) world.bindings = { key = key, click = name, button = button } end
+    _G.SetOverrideBinding = function(_, _, key, action) world.bindings = { key = key, action = action }; world.bound[key] = world.bindings end
+    _G.SetOverrideBindingClick = function(_, _, key, name, button) world.bindings = { key = key, click = name, button = button }; world.bound[key] = world.bindings end
     _G.IsShiftKeyDown = function() return world.keys.shift end
     _G.IsControlKeyDown = function() return world.keys.ctrl end
     _G.IsAltKeyDown = function() return world.keys.alt end
@@ -776,6 +778,38 @@ describe("GoFish", function()
             assert.are.equal("GoFishButton", world.bindings.click)
         end)
 
+        it("binds a second key to the same thing, and both follow the line", function()
+            fire = boot()
+            slash("key F")
+            slash("key2 G")
+            slash("easy")
+            assert.are.equal("GoFishButton", world.bound.F.click)
+            assert.are.equal("GoFishButton", world.bound.G.click)
+            world.channel = 7620
+            fire("UNIT_SPELLCAST_CHANNEL_START")
+            assert.are.equal("INTERACTTARGET", world.bound.F.action)
+            assert.are.equal("INTERACTTARGET", world.bound.G.action)
+        end)
+
+        it("works with only the second key set", function()
+            fire = boot()
+            slash("key2 G")
+            slash("easy")
+            assert.are.equal("GoFishButton", world.bound.G.click)
+            assert.is_nil(world.bound.F)
+        end)
+
+        it("captures and clears the second key from the options", function()
+            fire = boot()
+            press(_G.GoFishOptKey2, "OnClick")
+            press(_G.GoFishOptKey2, "OnKeyDown", "H")
+            assert.are.equal("H", _G.GoFishDB.key2)
+            assert.is_nil(_G.GoFishDB.key)
+            assert.is_true(wow.printed("Easy mode second key set to H"))
+            press(_G.GoFishOptKey2Clear, "OnClick")
+            assert.is_nil(_G.GoFishDB.key2)
+        end)
+
         it("turns the key into hook-and-loot while the line is out, then back", function()
             fire = boot()
             slash("key F")
@@ -993,7 +1027,7 @@ describe("GoFish", function()
         it("lists every command in the help, in order", function()
             fire = boot()
             slash("nonsense")
-            assert.is_true(wow.printed("/gf (options window) | easy | key <KEY> | sound | debug | lure | food | req <n> | autoloot | show | hide | stats | restore | reset | version"))
+            assert.is_true(wow.printed("/gf (options window) | easy | key <KEY> | key2 <KEY> | sound | debug | lure | food | req <n> | autoloot | show | hide | stats | restore | reset | version"))
         end)
 
         it("ignores case and surrounding spaces", function()

@@ -41,17 +41,26 @@ Below(optShow, sub, 0, -14)
 local optEasy = MakeCheck("GoFishOptEasy", "Easy mode: one key equips, casts, then hooks and loots the bobber", function(on) SetEasy(on) end)
 Below(optEasy, optShow)
 
--- key picker
-local keyLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-Below(keyLabel, optEasy, 36, -10)
-keyLabel:SetText("Easy mode key:")
-local keyBtn = CreateFrame("Button", "GoFishOptKey", panel, "UIPanelButtonTemplate")
-keyBtn:SetSize(150, 24)
-keyBtn:SetPoint("LEFT", keyLabel, "RIGHT", 10, 0)
-local keyClear = CreateFrame("Button", "GoFishOptKeyClear", panel, "UIPanelButtonTemplate")
-keyClear:SetSize(60, 24)
-keyClear:SetPoint("LEFT", keyBtn, "RIGHT", 6, 0)
-keyClear:SetText("Clear")
+-- key pickers: Easy mode can have two keys, each doing the same thing
+local pickers = {
+    { setting = "key",  name = "GoFishOptKey",  label = "Easy mode key:",         said = "Easy mode key" },
+    { setting = "key2", name = "GoFishOptKey2", label = "Easy mode second key:",  said = "Easy mode second key" },
+}
+local lastLabel = optEasy
+for i, p in ipairs(pickers) do
+    p.labelText = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    if i == 1 then Below(p.labelText, optEasy, 36, -10) else Below(p.labelText, lastLabel, 0, -10) end
+    p.labelText:SetText(p.label)
+    p.btn = CreateFrame("Button", p.name, panel, "UIPanelButtonTemplate")
+    p.btn:SetSize(150, 24)
+    p.btn:SetPoint("LEFT", p.labelText, "RIGHT", 10, 0)
+    p.clear = CreateFrame("Button", p.name .. "Clear", panel, "UIPanelButtonTemplate")
+    p.clear:SetSize(60, 24)
+    p.clear:SetPoint("LEFT", p.btn, "RIGHT", 6, 0)
+    p.clear:SetText("Clear")
+    lastLabel = p.labelText
+end
+local keyLabel = lastLabel
 local keyHint = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 Below(keyHint, keyLabel, 0, -8)
 keyHint:SetText("Click the box, then press a key, a key with Shift/Ctrl/Alt, or a mouse button. Esc cancels.")
@@ -97,23 +106,23 @@ note:SetJustifyH("LEFT")
 note:SetText("With the button hidden you can still fish using the Easy mode key, or a macro / keybind with:  /click GoFishButton")
 
 -- key capture
-local listening = false
+local listening = nil   -- the picker waiting for a key, if any
 local MODIFIER_KEYS = { LSHIFT = 1, RSHIFT = 1, LCTRL = 1, RCTRL = 1, LALT = 1, RALT = 1, LMETA = 1, RMETA = 1 }
 local MOUSE_NAMES = { MiddleButton = "BUTTON3", Button4 = "BUTTON4", Button5 = "BUTTON5" }
 
-local function KeyText()
-    return (db and db.key) or "not set"
-end
 
 local function RefreshOptions()
     if not db then return end
     optShow:SetChecked(not db.hidden)
     optEasy:SetChecked(db.easy and true or false)
     for setting, cb in pairs(toggleChecks) do cb:SetChecked(db[setting]) end
-    keyBtn:SetText(listening and "Press a key..." or KeyText())
-    if db.hidden and not (db.easy and db.key) then
+    for _, p in ipairs(pickers) do
+        p.btn:SetText(listening == p and "Press a key..." or db[p.setting] or "not set")
+    end
+    local hasKey = db.key or db.key2
+    if db.hidden and not (db.easy and hasKey) then
         warn:SetText("The button is hidden and Easy mode has no key, so you have no way to cast. Show the button or set an Easy mode key.")
-    elseif db.easy and not db.key then
+    elseif db.easy and not hasKey then
         warn:SetText("Easy mode is on but no key is set. Click the key box above and press a key.")
     else
         warn:SetText("")
@@ -121,50 +130,56 @@ local function RefreshOptions()
 end
 
 local function StopListening()
-    listening = false
-    keyBtn:EnableKeyboard(false)
+    if listening then listening.btn:EnableKeyboard(false) end
+    listening = nil
     RefreshOptions()
 end
 
-local function SetKey(k)
+local function SetKey(p, k)
     if not db then return end
-    db.key = k
+    db[p.setting] = k
     ApplyBinding()
-    Print("Easy mode key set to " .. k .. (db.easy and "." or ". Tick Easy mode to use it."))
+    Print(p.said .. " set to " .. k .. (db.easy and "." or ". Tick Easy mode to use it."))
 end
 
-keyBtn:RegisterForClicks("LeftButtonUp")
-keyBtn:SetScript("OnClick", function(self)
-    if listening then StopListening() return end
-    listening = true
-    self:EnableKeyboard(true)
-    pcall(self.SetPropagateKeyboardInput, self, false)
-    RefreshOptions()
-end)
-keyBtn:SetScript("OnKeyDown", function(self, key)
-    if not listening then return end
-    if key == "ESCAPE" then StopListening() return end
-    if MODIFIER_KEYS[key] then return end
-    local mods = (IsAltKeyDown() and "ALT-" or "") .. (IsControlKeyDown() and "CTRL-" or "") .. (IsShiftKeyDown() and "SHIFT-" or "")
-    SetKey(mods .. key)
-    StopListening()
-end)
-keyBtn:SetScript("OnMouseDown", function(self, button)
-    if not listening then return end
-    local name = MOUSE_NAMES[button]
-    if name then
-        local mods = (IsAltKeyDown() and "ALT-" or "") .. (IsControlKeyDown() and "CTRL-" or "") .. (IsShiftKeyDown() and "SHIFT-" or "")
-        SetKey(mods .. name)
+local function Modifiers()
+    return (IsAltKeyDown() and "ALT-" or "") .. (IsControlKeyDown() and "CTRL-" or "") .. (IsShiftKeyDown() and "SHIFT-" or "")
+end
+
+for _, p in ipairs(pickers) do
+    local b = p.btn
+    b:RegisterForClicks("LeftButtonUp")
+    b:SetScript("OnClick", function(self)
+        if listening == p then StopListening() return end
+        StopListening()   -- the other picker, if it was waiting
+        listening = p
+        self:EnableKeyboard(true)
+        pcall(self.SetPropagateKeyboardInput, self, false)
+        RefreshOptions()
+    end)
+    b:SetScript("OnKeyDown", function(_, key)
+        if listening ~= p then return end
+        if key == "ESCAPE" then StopListening() return end
+        if MODIFIER_KEYS[key] then return end
+        SetKey(p, Modifiers() .. key)
         StopListening()
-    end
-end)
-keyClear:SetScript("OnClick", function()
-    if not db then return end
-    db.key = nil
-    ApplyBinding()
-    Print("Easy mode key cleared.")
-    StopListening()
-end)
+    end)
+    b:SetScript("OnMouseDown", function(_, button)
+        if listening ~= p then return end
+        local name = MOUSE_NAMES[button]
+        if name then
+            SetKey(p, Modifiers() .. name)
+            StopListening()
+        end
+    end)
+    p.clear:SetScript("OnClick", function()
+        if not db then return end
+        db[p.setting] = nil
+        ApplyBinding()
+        Print(p.said .. " cleared.")
+        StopListening()
+    end)
+end
 
 panel:SetScript("OnShow", RefreshOptions)
 panel:SetScript("OnHide", function() if listening then StopListening() end end)

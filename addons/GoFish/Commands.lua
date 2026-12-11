@@ -44,7 +44,7 @@ local function Debug()
     Print("button: " .. tostring((btn:GetText())) .. ", click does: " .. tostring((btn:GetAttribute("type1"))) .. " " .. tostring((btn:GetAttribute("macrotext1"))))
     Print("auto-loot: addon " .. (db.autoLoot and "ON" or "OFF") .. ", game setting " .. tostring(Compat.GetCVar("autoLootDefault") or "?")
         .. ", auto-loot toggle key: " .. tostring(Compat.ModifiedClick("AUTOLOOTTOGGLE") or "?"))
-    Print("easy mode: " .. tostring(db.easy or false) .. ", key: " .. tostring(db.key or "none")
+    Print("easy mode: " .. tostring(db.easy or false) .. ", keys: " .. tostring(db.key or "none") .. ", " .. tostring(db.key2 or "none")
         .. ", key-down cvar: " .. tostring(Compat.GetCVar("ActionButtonUseKeyDown") or "?"))
 end
 
@@ -52,20 +52,23 @@ Add({ "", "options", "config", "settings" }, nil, function() ns.OpenOptions() en
 
 Add("easy", "easy", function() SetEasy(not db.easy) end)
 
-Add("key", "key <KEY>", function(arg)
-    local k = arg:match("^(%S+)")
-    if not k then
-        Print("Usage: /gf key F   (or SHIFT-F, BUTTON4 ...)   /gf key none to clear. Current: " .. tostring(db.key or "none"))
-    elseif k == "none" then
-        db.key = nil
-        ApplyBinding()
-        Print("Key cleared.")
-    else
-        db.key = k:upper()
-        ApplyBinding()
-        Print("Key set to " .. db.key .. (db.easy and ". Easy mode is on." or ". Turn on Easy mode: /gf easy"))
-    end
-end)
+-- /gf key sets the first Easy mode key, /gf key2 the second; either one works
+for _, setting in ipairs({ "key", "key2" }) do
+    Add(setting, setting .. " <KEY>", function(arg)
+        local k = arg:match("^(%S+)")
+        if not k then
+            Print("Usage: /gf " .. setting .. " F   (or SHIFT-F, BUTTON4 ...)   /gf " .. setting .. " none to clear. Current: " .. tostring(db[setting] or "none"))
+        elseif k == "none" then
+            db[setting] = nil
+            ApplyBinding()
+            Print("Key cleared.")
+        else
+            db[setting] = k:upper()
+            ApplyBinding()
+            Print("Key set to " .. db[setting] .. (db.easy and ". Easy mode is on." or ". Turn on Easy mode: /gf easy"))
+        end
+    end)
+end
 
 AddToggle("sound", "sound", "Fishing sound boost", " (splash louder, music/ambience muted while fishing)")
 Add("debug", "debug", Debug)
