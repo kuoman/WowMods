@@ -52,3 +52,4 @@ The same steps work for any other folder under `addons/`.
 | Addon | Description |
 |-------|-------------|
 | Gatherer | Gathering helper (work in progress) |
+| StatFood | On-screen reminder to eat stat food while Well Fed is missing or wearing off |

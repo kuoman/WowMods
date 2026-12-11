@@ -1,0 +1,9 @@
+## Interface: 16001, 120007, 120000
+## Title: StatFood
+## Notes: Puts a big reminder on screen when you are not Well Fed, showing the food you chose. Dismiss it until next login; it returns when your food is about to wear off.
+## Author: Status Kuo
+## Version: 0.1.0
+## IconTexture: Interface\AddOns\StatFood\Media\pizza.tga
+## SavedVariables: StatFoodDB
+
+StatFood.lua
