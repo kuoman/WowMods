@@ -274,11 +274,9 @@ local function CheckTracking()
 end
 
 
--- minimap button: its icon color shows what the character gathers, and with
--- both professions a click toggles between Find Minerals / Find Herbs
-local HERBS_ICON = "Interface\\AddOns\\Gatherer\\icons\\herbs"   -- green: Herbalism only
-local MINING_ICON = "Interface\\AddOns\\Gatherer\\icons\\mining" -- red: Mining only
-local BOTH_ICON = "Interface\\AddOns\\Gatherer\\icons\\both"     -- yellow: Mining + Herbalism
+-- minimap button: one static icon, and with both professions a click
+-- toggles between Find Minerals / Find Herbs
+local BUTTON_ICON = "Interface\\AddOns\\Gatherer\\icons\\cart"
 
 -- The button sits on the minimap edge at an angle (degrees, 0 = right, 90 =
 -- top) the player can change by dragging. The default is just above the
@@ -318,6 +316,7 @@ background:SetPoint("TOPLEFT", 7, -5)
 toggleButton.icon = toggleButton:CreateTexture(nil, "ARTWORK")
 toggleButton.icon:SetSize(20, 20)
 toggleButton.icon:SetPoint("TOPLEFT", 7, -5)
+toggleButton.icon:SetTexture(BUTTON_ICON)
 
 local border = toggleButton:CreateTexture(nil, "OVERLAY")
 border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
@@ -339,21 +338,6 @@ local function UpdateToggleButton()
     if not (isMiner or isPicker) or FindActiveHunterTrack() then
         toggleButton:Hide()
         return
-    end
-
-    if isMiner and isPicker then
-
-        -- dual skill: yellow, dimmed while neither tracker is on (the tooltip
-        -- names the active one)
-        toggleButton.icon:SetTexture(BOTH_ICON)
-        toggleButton.icon:SetDesaturated(ActiveGatherTracker() == nil)
-
-    elseif isPicker then
-        toggleButton.icon:SetTexture(HERBS_ICON)
-        toggleButton.icon:SetDesaturated(false)
-    else
-        toggleButton.icon:SetTexture(MINING_ICON)
-        toggleButton.icon:SetDesaturated(false)
     end
 
     toggleButton:Show()
