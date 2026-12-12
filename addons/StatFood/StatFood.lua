@@ -44,7 +44,7 @@ end
 -- reminder frame
 ----------------------------------------------------------------------
 local alert = CreateFrame("Frame", "StatFoodAlert", UIParent, "BackdropTemplate")
-alert:SetSize(520, 90)
+alert:SetSize(260, 80)
 alert:SetFrameStrata("HIGH")
 alert:SetMovable(true)
 alert:EnableMouse(true)
@@ -56,19 +56,33 @@ local title = alert:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
 title:SetPoint("TOP", 0, -10)
 title:SetTextColor(1, 0.82, 0)
 
-local foodText = alert:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
-foodText:SetPoint("TOP", title, "BOTTOM", 0, -6)
-foodText:SetTextColor(1, 1, 1)
+title:SetText("Eat your stat food!")
+
+local BUTTON_W, BUTTON_GAP, PAD = 70, 4, 10
 
 local dismissButton = CreateFrame("Button", nil, alert, "UIPanelButtonTemplate")
-dismissButton:SetSize(70, 20)
-dismissButton:SetPoint("BOTTOMRIGHT", -6, 6)
+dismissButton:SetSize(BUTTON_W, 20)
+dismissButton:SetPoint("BOTTOM", 0, PAD)
 dismissButton:SetText("Dismiss")
+
+local OpenConfig   -- defined with the config panel below
+
+local configButton = CreateFrame("Button", nil, alert, "UIPanelButtonTemplate")
+configButton:SetSize(BUTTON_W, 20)
+configButton:SetPoint("RIGHT", dismissButton, "LEFT", -BUTTON_GAP, 0)
+configButton:SetText("Config")
+configButton:SetScript("OnClick", function() OpenConfig() end)
+
+-- fit the frame snugly around the text and the buttons
+local function FitFrame()
+    local w = math.max(title:GetStringWidth(), BUTTON_W * 3 + BUTTON_GAP * 2)
+    alert:SetSize(w + PAD * 2, PAD + title:GetStringHeight() + 6 + 20 + PAD)
+end
 
 -- secure button: runs "/use <food>" so the name is looked up in your bags. Its attributes can't change in combat.
 local eatButton = CreateFrame("Button", "StatFoodEatButton", alert, "SecureActionButtonTemplate,UIPanelButtonTemplate")
 eatButton:SetSize(70, 20)
-eatButton:SetPoint("RIGHT", dismissButton, "LEFT", -4, 0)
+eatButton:SetPoint("RIGHT", configButton, "LEFT", -BUTTON_GAP, 0)
 eatButton:SetText("Eat")
 -- newer clients fire secure buttons on key-down, older ones on key-up; take both
 eatButton:RegisterForClicks("AnyUp", "AnyDown")
@@ -84,6 +98,10 @@ local function ApplyEatButton()
         appliedFood = food
     end
     eatButton:SetShown(food ~= "")
+    -- keep the visible buttons centered under the text
+    dismissButton:ClearAllPoints()
+    local buttons = food ~= "" and 3 or 2
+    dismissButton:SetPoint("BOTTOM", (buttons - 1) * (BUTTON_W + BUTTON_GAP) / 2, PAD)
     return true
 end
 
@@ -118,9 +136,6 @@ local function Refresh()
         return
     end
 
-    title:SetText(left and "Food wearing off - eat!" or "Eat your stat food!")
-    local food = StatFoodDB.food
-    foodText:SetText(food ~= "" and food or "(set your food with /statfood)")
     ApplyEatButton()   -- in combat this waits; PLAYER_REGEN_ENABLED refreshes again
     alert:Show()
 end
@@ -179,7 +194,7 @@ pcall(function()
     end
 end)
 
-local function OpenConfig()
+function OpenConfig()
     if handle and Settings and Settings.OpenToCategory then
         if pcall(Settings.OpenToCategory, handle.GetID and handle:GetID() or handle.ID) then return end
     elseif handle == false and InterfaceOptionsFrame_OpenToCategory then
@@ -301,7 +316,7 @@ events:SetScript("OnEvent", function(_, event, arg1)
         Place()
         CreateMinimapButton()
         title:SetFont(STANDARD_TEXT_FONT, 28, "OUTLINE")
-        foodText:SetFont(STANDARD_TEXT_FONT, 24, "OUTLINE")
+        FitFrame()
         return
     end
 
